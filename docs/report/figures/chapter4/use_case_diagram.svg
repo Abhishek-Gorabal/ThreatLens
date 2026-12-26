@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1100" viewBox="0 0 1640 1100" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" style="background:#ffffff">
+<defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/>
+        </marker>
+        <marker id="open-arrow" viewBox="0 0 12 12" refX="10" refY="6"
+                markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        <marker id="uml-inherit" viewBox="0 0 14 14" refX="12" refY="7"
+                markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 12 7 L 1 12.5 z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        </defs>
+<rect x="0" y="0" width="1640" height="1100" fill="#ffffff"/>
+<rect x="10" y="10" width="1620" height="1080" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="820.0" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="bold" fill="#000000">Figure 4.4: Use Case Diagram — ThreatLens Role-Based Access Control (RBAC)</text>
+<text x="820.0" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-style="italic" fill="#000000">Verified UML Actors, Role Inheritance (Viewer &lt; Analyst &lt; Administrator), and External Automated Systems</text>
+<line x1="30" y1="76" x2="1610" y2="76" stroke="#000000" stroke-width="1.0"/>
+<rect x="310" y="92" width="1000" height="975" rx="8" ry="8" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<text x="810" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#000000">ThreatLens Platform  (System Boundary)</text>
+<rect x="340" y="135" width="940" height="375" rx="6" ry="6" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="355" y="155" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" font-style="italic" fill="#000000">All Authenticated Roles  (Viewer, Analyst, Administrator)</text>
+<rect x="340" y="528" width="940" height="275" rx="6" ry="6" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="355" y="548" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" font-style="italic" fill="#000000">Analyst &amp; Administrator Operations  (require_roles([&#x27;admin&#x27;, &#x27;analyst&#x27;]))</text>
+<rect x="340" y="822" width="940" height="225" rx="6" ry="6" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="355" y="842" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" font-style="italic" fill="#000000">Administrator-Only Operations  (require_roles([&#x27;admin&#x27;]))</text>
+<ellipse cx="560" cy="200" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="197.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Authenticate, Logout &amp;</text>
+<text x="560" y="211.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Change Password</text>
+<ellipse cx="560" cy="270" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="267.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View SOC Dashboard</text>
+<text x="560" y="281.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; IOC Summary</text>
+<ellipse cx="560" cy="340" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="337.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Search &amp; Lookup</text>
+<text x="560" y="351.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Stored IOCs</text>
+<ellipse cx="560" cy="410" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="407.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View Correlated Incidents</text>
+<text x="560" y="421.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; Relationship Graph</text>
+<ellipse cx="560" cy="475" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="472.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View Evaluation Benchmark</text>
+<text x="560" y="486.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; Ground-Truth Dataset</text>
+<ellipse cx="1050" cy="200" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="197.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View Risk Weights &amp;</text>
+<text x="1050" y="211.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Simulate Risk Calculation</text>
+<ellipse cx="1050" cy="270" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="267.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Navigate MITRE ATT&amp;CK</text>
+<text x="1050" y="281.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Matrix (14 Tactics)</text>
+<ellipse cx="1050" cy="340" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="337.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View Telemetry Logs,</text>
+<text x="1050" y="351.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Anomalies &amp; Sensor Status</text>
+<ellipse cx="1050" cy="410" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="407.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Subscribe to Real-Time</text>
+<text x="1050" y="421.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">SSE Telemetry Stream</text>
+<ellipse cx="1050" cy="475" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="472.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">View System Diagnostics</text>
+<text x="1050" y="486.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; CTI Scheduler Status</text>
+<ellipse cx="560" cy="595" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="592.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Ingest Telemetry Batches</text>
+<text x="560" y="606.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; Simulate Test Probes</text>
+<ellipse cx="560" cy="675" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="672.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Evaluate Telemetry with</text>
+<text x="560" y="686.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">RF / Isolation Forest ML</text>
+<ellipse cx="560" cy="755" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="752.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Trigger Global Correlation</text>
+<text x="560" y="766.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Analysis (/correlation/analyze)</text>
+<ellipse cx="1050" cy="595" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="592.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Submit &amp; Enrich IOC</text>
+<text x="1050" y="606.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">On-Demand (/iocs/enrich)</text>
+<ellipse cx="1050" cy="675" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="672.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Synchronize Bulk CTI</text>
+<text x="1050" y="686.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Feeds (/iocs/sync)</text>
+<ellipse cx="1050" cy="755" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="752.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Import &amp; Parse Suricata</text>
+<text x="1050" y="766.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">EVE JSON Logs</text>
+<ellipse cx="560" cy="900" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="897.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Manage Users &amp; Assign</text>
+<text x="560" y="911.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Roles (/api/v1/users)</text>
+<ellipse cx="560" cy="990" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="560" y="987.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Configure CTI API Keys</text>
+<text x="560" y="1001.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">in DPAPI Encrypted Vault</text>
+<ellipse cx="1050" cy="900" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="897.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Start / Stop Live Sensor</text>
+<text x="1050" y="911.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; Suricata Continuous Tailer</text>
+<ellipse cx="1050" cy="990" rx="165" ry="27" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1050" y="987.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Reset &amp; Re-seed Demo</text>
+<text x="1050" y="1001.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Database (/reset-demo)</text>
+<circle cx="130" cy="232" r="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="244" x2="130" y2="270" stroke="#000000" stroke-width="1.8"/>
+<line x1="112" y1="253" x2="148" y2="253" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="270" x2="116" y2="292" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="270" x2="144" y2="292" stroke="#000000" stroke-width="1.8"/>
+<text x="130" y="310" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Viewer</text>
+<text x="130" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">(Read-Only)</text>
+<circle cx="130" cy="572" r="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="584" x2="130" y2="610" stroke="#000000" stroke-width="1.8"/>
+<line x1="112" y1="593" x2="148" y2="593" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="610" x2="116" y2="632" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="610" x2="144" y2="632" stroke="#000000" stroke-width="1.8"/>
+<text x="130" y="650" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Analyst</text>
+<text x="130" y="666" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">(SOC Investigator)</text>
+<circle cx="130" cy="872" r="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="884" x2="130" y2="910" stroke="#000000" stroke-width="1.8"/>
+<line x1="112" y1="893" x2="148" y2="893" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="910" x2="116" y2="932" stroke="#000000" stroke-width="1.8"/>
+<line x1="130" y1="910" x2="144" y2="932" stroke="#000000" stroke-width="1.8"/>
+<text x="130" y="950" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Administrator</text>
+<text x="130" y="966" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">(SOC Admin)</text>
+<line x1="130" y1="545" x2="130" y2="355" stroke="#000000" stroke-width="1.8" marker-end="url(#uml-inherit)"/>
+<line x1="130" y1="845" x2="130" y2="695" stroke="#000000" stroke-width="1.8" marker-end="url(#uml-inherit)"/>
+<polyline points="165,275 365,275" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,275 365,200 395,200" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="365,275 365,270 395,270" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="365,275 365,340 395,340" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="365,275 365,410 395,410" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="365,275 365,475 395,475" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="165,255 285,168 825,168" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="825,168 825,200 885,200" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="825,168 825,270 885,270" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="825,168 825,340 885,340" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="825,168 825,410 885,410" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="825,168 825,475 885,475" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="165,620 365,620" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,620 365,595 395,595" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,620 365,675 395,675" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,620 365,755 395,755" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="165,600 285,560 825,560" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="825,560 825,595 885,595" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="825,560 825,675 885,675" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="825,560 825,755 885,755" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="165,925 365,925" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,925 365,900 395,900" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="365,925 365,990 395,990" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="165,905 285,858 825,858" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="825,858 825,900 885,900" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="825,858 825,990 885,990" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round"/>
+<circle cx="1460" cy="587" r="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="599" x2="1460" y2="625" stroke="#000000" stroke-width="1.8"/>
+<line x1="1442" y1="608" x2="1478" y2="608" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="625" x2="1446" y2="647" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="625" x2="1474" y2="647" stroke="#000000" stroke-width="1.8"/>
+<text x="1460" y="665" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">CTI Providers</text>
+<text x="1460" y="681" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">(Feodo, URLhaus, AbuseIPDB,</text>
+<text x="1460" y="697" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">VirusTotal, AlienVault OTX)</text>
+<circle cx="1460" cy="802" r="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="814" x2="1460" y2="840" stroke="#000000" stroke-width="1.8"/>
+<line x1="1442" y1="823" x2="1478" y2="823" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="840" x2="1446" y2="862" stroke="#000000" stroke-width="1.8"/>
+<line x1="1460" y1="840" x2="1474" y2="862" stroke="#000000" stroke-width="1.8"/>
+<text x="1460" y="880" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Telemetry Sources</text>
+<text x="1460" y="896" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#000000">(Suricata EVE &amp; Host Sensor)</text>
+<line x1="1420" y1="620" x2="1215" y2="595" stroke="#000000" stroke-width="1.3"/>
+<line x1="1420" y1="635" x2="1215" y2="675" stroke="#000000" stroke-width="1.3"/>
+<line x1="1420" y1="835" x2="1215" y2="755" stroke="#000000" stroke-width="1.3"/>
+<line x1="1420" y1="855" x2="1215" y2="900" stroke="#000000" stroke-width="1.3"/>
+</svg>

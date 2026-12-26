@@ -1,0 +1,62 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local database and user data
+backend/data/
+*.db
+*.sqlite3
+
+# Backup files
+*.bak
+*.bak*
+
+# Third-party installers
+installers/
+
+# Temporary Office files
+~$*
+
+# Private and temporary project documents
+PROJECT_STATUS.md
+backend/test_script.py
+docs/VTU_SYNOPSIS_ALIGNMENT.md
+docs/report/REPORT_VALIDATION.md
+docs/report/THREATLENS_FINAL_PROJECT_REPORT.docx
+docs/report/THREATLENS_FINAL_PROJECT_REPORT.md
+docs/report/chapter_1_introduction.html
+docs/report/CHAPTER_1_INTRODUCTION.md
+
+# Recovery virtual environment
+venv_recovery/
+
+# SQLite sidecar files
+*.db-wal
+*.db-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local JSON data and caches
+backend/data/**/*.json

@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0-evidence-based",
+  "trained_at": "2026-11-20T07:54:01.743435",
+  "n_train_samples": 1200,
+  "n_test_samples": 300,
+  "classes": [
+    "BENIGN",
+    "PORT_SCAN",
+    "C2_BEACON",
+    "BRUTE_FORCE",
+    "DATA_EXFILTRATION"
+  ],
+  "features": [
+    "bytes_sent",
+    "bytes_received",
+    "total_bytes",
+    "outbound_byte_ratio",
+    "dst_port",
+    "is_privileged_port",
+    "is_common_web_port",
+    "is_high_risk_port",
+    "proto_tcp",
+    "proto_udp",
+    "action_alert",
+    "action_block",
+    "domain_entropy",
+    "domain_length",
+    "is_external_dst"
+  ],
+  "metrics": {
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "benign_fpr": 0.0,
+    "per_class_f1": {
+      "BENIGN": 1.0,
+      "PORT_SCAN": 1.0,
+      "C2_BEACON": 1.0,
+      "BRUTE_FORCE": 1.0,
+      "DATA_EXFILTRATION": 1.0
+    }
+  }
+}

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1120" viewBox="0 0 1620 1120" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" style="background:#ffffff">
+<defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/>
+        </marker>
+        <marker id="open-arrow" viewBox="0 0 12 12" refX="10" refY="6"
+                markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        <marker id="uml-inherit" viewBox="0 0 14 14" refX="12" refY="7"
+                markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 12 7 L 1 12.5 z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        </defs>
+<rect x="0" y="0" width="1620" height="1120" fill="#ffffff"/>
+<rect x="10" y="10" width="1600" height="1100" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="810.0" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="bold" fill="#000000">Figure 4.3: Activity Diagram — ThreatLens IOC Investigation Workflow</text>
+<text x="810.0" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-style="italic" fill="#000000">End-to-End Execution from Authentication and IOC Normalization to Enrichment, Correlation, ML, Scoring &amp; UI Display</text>
+<line x1="30" y1="76" x2="1590" y2="76" stroke="#000000" stroke-width="1.0"/>
+<rect x="40" y="88" width="410" height="32" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="245" y="109" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#000000">1. Session &amp; Role Gate</text>
+<rect x="555" y="88" width="410" height="32" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="760" y="109" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#000000">2. Validation &amp; CTI Enrichment</text>
+<rect x="1110" y="88" width="410" height="32" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="1315" y="109" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#000000">3. Correlation, ML, Scoring &amp; Output</text>
+<circle cx="245" cy="152" r="12" fill="#000000" stroke="#000000" stroke-width="1.8"/>
+<line x1="245" y1="164" x2="245" y2="194" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="100" y="194" width="290" height="56" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="245.0" y="218.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">User Login (POST /auth/login)</text>
+<text x="245.0" y="234.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Verify username, bcrypt hash &amp; is_active</text>
+<line x1="245" y1="250" x2="245" y2="282" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="245,282 360,322 245,362 130,322" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="245" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Valid Credentials?</text>
+<polyline points="130,322 60,322 60,222 100,222" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="18.1" y="253.5" width="95.7" height="37.0" fill="#ffffff" stroke="none"/>
+<text x="66" y="268.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No: 401/403]</text>
+<text x="66" y="283.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Retry</text>
+<line x1="245" y1="362" x2="245" y2="404" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="257.9" y="370.8" width="44.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="280" y="386.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes]</text>
+<rect x="100" y="404" width="290" height="58" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="245.0" y="429.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Issue JWT Token &amp; Load Role</text>
+<text x="245.0" y="445.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">HS256 + token_version (Admin/Analyst/Viewer)</text>
+<line x1="245" y1="462" x2="245" y2="495" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="245,495 370,540 245,585 120,540" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="245" y="537.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">Role is Analyst</text>
+<text x="245" y="551.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">or Admin?</text>
+<line x1="245" y1="585" x2="245" y2="645" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="247.4" y="601.8" width="89.3" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="292" y="617.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No: Viewer]</text>
+<rect x="95" y="645" width="300" height="68" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="245.0" y="667.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Read-Only Lookup (GET /iocs/lookup)</text>
+<text x="245.0" y="683.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Retrieve stored IOC, correlation &amp; risk</text>
+<text x="245.0" y="699.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">(Enrichment &amp; mutation blocked)</text>
+<polyline points="245,713 245,1068 1535,1068 1535,840 1480,840" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="586.6" y="1056.8" width="346.9" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="760" y="1072.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Read-Only Stored Investigation Results (Viewer Path)</text>
+<polyline points="370,540 488,540 488,174 595,174" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="407.9" y="508.8" width="44.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="430" y="524.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes]</text>
+<rect x="595" y="145" width="330" height="58" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="760.0" y="170.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Submit IOC (POST /iocs/enrich)</text>
+<text x="760.0" y="186.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Indicator value, optional type &amp; force_refresh</text>
+<line x1="760" y1="203" x2="760" y2="232" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="595" y="232" width="330" height="58" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="760.0" y="257.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Defang Clean &amp; Syntax Validation</text>
+<text x="760.0" y="273.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Strip [.] / hxxp; detect_ioc_type (RFC rules)</text>
+<line x1="760" y1="290" x2="760" y2="320" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="760,320 875,360 760,400 645,360" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="760" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Valid IOC Format?</text>
+<line x1="875" y1="360" x2="955" y2="360" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="896.1" y="330.8" width="37.8" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="915" y="346.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No]</text>
+<rect x="955" y="334" width="128" height="52" rx="10" ry="10" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1019.0" y="356.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">HTTP 400 Error</text>
+<text x="1019.0" y="372.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Reject invalid IOC</text>
+<line x1="1019" y1="386" x2="1019" y2="418" stroke="#000000" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="1019" cy="428" r="10" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1012" y1="421" x2="1026" y2="435" stroke="#000000" stroke-width="1.5"/>
+<line x1="1026" y1="421" x2="1012" y2="435" stroke="#000000" stroke-width="1.5"/>
+<line x1="760" y1="400" x2="760" y2="436" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="772.9" y="405.8" width="44.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="795" y="421.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes]</text>
+<rect x="595" y="436" width="330" height="56" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="760.0" y="460.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Canonicalize &amp; Acquire Lock</text>
+<text x="760.0" y="476.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">canonicalize_ioc_value + lookup existing doc</text>
+<line x1="760" y1="492" x2="760" y2="522" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="760,522 892,566 760,610 628,566" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="760" y="563.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">24h Cache Fresh &amp;</text>
+<text x="760" y="577.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">not force_refresh?</text>
+<polyline points="892,566 1022,566 1022,840 1150,840" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="898.5" y="536.8" width="115.0" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="956" y="552.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes: Cache Hit]</text>
+<rect x="947.5" y="681.5" width="115.0" height="37.0" fill="#ffffff" stroke="none"/>
+<text x="1005" y="696.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Reuse Cached IOC</text>
+<text x="1005" y="711.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">&amp; Preserved Risk</text>
+<line x1="760" y1="610" x2="760" y2="646" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="776.1" y="616.8" width="37.8" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="795" y="632.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No]</text>
+<rect x="590" y="646" width="340" height="72" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="760.0" y="670.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Query CTI Providers (Isolated)</text>
+<text x="760.0" y="686.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">AbuseIPDB (IP), VirusTotal v3, AlienVault OTX,</text>
+<text x="760.0" y="702.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Feodo Tracker (IP), URLhaus (URL/Hash)</text>
+<line x1="760" y1="718" x2="760" y2="748" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="760,748 888,788 760,828 632,788" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="760" y="792" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">Live CTI Data Returned?</text>
+<polyline points="632,788 535,788 535,848" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="561.1" y="758.8" width="37.8" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="580" y="774.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No]</text>
+<rect x="435" y="848" width="200" height="54" rx="10" ry="10" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="535.0" y="871.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">Use Fallback / Existing</text>
+<text x="535.0" y="887.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Retain curated or prior state</text>
+<polyline points="535,902 535,976 615,976" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<line x1="760" y1="828" x2="760" y2="858" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="772.9" y="830.8" width="44.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="795" y="846.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes]</text>
+<rect x="660" y="858" width="280" height="56" rx="11" ry="11" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="800.0" y="882.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Aggregate &amp; Upgrade Origin</text>
+<text x="800.0" y="898.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Avg reputation/confidence, live_api</text>
+<line x1="800" y1="914" x2="800" y2="948" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="615" y="948" width="345" height="56" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="787.5" y="972.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Merge IOC &amp; Map MITRE ATT&amp;CK</text>
+<text x="787.5" y="988.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">merge_ioc_records + 14 Tactics / 16 Techs</text>
+<polyline points="960,976 1075,976 1075,176 1150,176" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1150" y="145" width="330" height="62" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="164.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Correlate Against Telemetry</text>
+<text x="1315.0" y="180.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Match IP/Domain/URL/Hash across</text>
+<text x="1315.0" y="196.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">local telemetry (Suricata &amp; Host Sensor)</text>
+<line x1="1315" y1="207" x2="1315" y2="240" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="1315,240 1443,282 1315,324 1187,282" fill="#ffffff" stroke="#000000" stroke-width="1.7"/>
+<text x="1315" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#000000">Telemetry Match Found?</text>
+<polyline points="1443,282 1540,282 1540,608 1480,608" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1492.1" y="419.2" width="95.7" height="51.5" fill="#ffffff" stroke="none"/>
+<text x="1540" y="434.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[No Match]</text>
+<text x="1540" y="449.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Preserve K or</text>
+<text x="1540" y="463.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Set K = 0.0</text>
+<line x1="1315" y1="324" x2="1315" y2="360" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1327.9" y="330.8" width="44.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="1350" y="346.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">[Yes]</text>
+<rect x="1150" y="360" width="330" height="64" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="380.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Compute Correlation Strength</text>
+<text x="1315.0" y="396.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">30 + 15*Hosts + 4*min(Events,10) (max 100)</text>
+<text x="1315.0" y="412.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Build incident graph nodes &amp; links</text>
+<line x1="1315" y1="424" x2="1315" y2="458" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1150" y="458" width="330" height="76" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="476.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Machine Learning Analysis</text>
+<text x="1315.0" y="492.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">15 Flow Features -&gt; Random Forest (5-class)</text>
+<text x="1315.0" y="508.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">+ Isolation Forest (Outlier) / Heuristic</text>
+<text x="1315.0" y="524.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Compute ml_anomaly_score (0-100)</text>
+<line x1="1315" y1="534" x2="1315" y2="570" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1150" y="570" width="330" height="76" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="596.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Calculate 5-Factor Risk Score</text>
+<text x="1315.0" y="612.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">100*(0.25*S + 0.20*C + 0.15*R + 0.15*T + 0.25*K)</text>
+<text x="1315.0" y="628.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Assign Tier (CRITICAL..INFO) &amp; Explanations</text>
+<line x1="1315" y1="646" x2="1315" y2="682" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1150" y="682" width="330" height="68" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="704.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">Persist State &amp; Refresh Index</text>
+<text x="1315.0" y="720.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Atomic write to SQLite WAL + JSON mirror</text>
+<text x="1315.0" y="736.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Invalidate IOCFastMatcher cache</text>
+<line x1="1315" y1="750" x2="1315" y2="800" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1150" y="800" width="330" height="80" rx="12" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="1315.0" y="828.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Display Investigation Results</text>
+<text x="1315.0" y="844.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">Render IOC enrichment, 5-factor breakdown,</text>
+<text x="1315.0" y="860.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#000000">ML evidence, MITRE tags &amp; SSE alerts in UI</text>
+<line x1="1315" y1="880" x2="1315" y2="932" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="1315" cy="950" r="16" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<circle cx="1315" cy="950" r="10" fill="#000000" stroke="#000000" stroke-width="1.0"/>
+<text x="1344" y="954" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">End</text>
+</svg>

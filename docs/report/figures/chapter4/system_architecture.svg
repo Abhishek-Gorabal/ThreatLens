@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1140" viewBox="0 0 1680 1140" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" style="background:#ffffff">
+<defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/>
+        </marker>
+        <marker id="open-arrow" viewBox="0 0 12 12" refX="10" refY="6"
+                markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        <marker id="uml-inherit" viewBox="0 0 14 14" refX="12" refY="7"
+                markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 12 7 L 1 12.5 z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+        </marker>
+        </defs>
+<rect x="0" y="0" width="1680" height="1140" fill="#ffffff"/>
+<rect x="10" y="10" width="1660" height="1120" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="840.0" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="bold" fill="#000000">Figure 4.2: ThreatLens Modular System Architecture</text>
+<text x="840.0" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-style="italic" fill="#000000">Presentation Layer, FastAPI Application &amp; Analytics Layer, External Sources, and SQLite WAL / JSON Persistence</text>
+<line x1="30" y1="76" x2="1650" y2="76" stroke="#000000" stroke-width="1.0"/>
+<rect x="35" y="95" width="1610" height="165" rx="8" ry="8" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<text x="55" y="122" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#000000">TIER 1: REACT PRESENTATION LAYER  (React 18 SPA  |  Vite  |  Tailwind CSS  |  Chart.js)</text>
+<rect x="55" y="138" width="296" height="106" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="55" y1="166" x2="351" y2="166" stroke="#000000" stroke-width="1.0"/>
+<text x="203.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Auth &amp; RBAC Shell</text>
+<text x="203.0" y="193.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Login &amp; JWT Storage</text>
+<text x="203.0" y="209.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Role-Aware Sidebar</text>
+<text x="203.0" y="224.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Change Password Modal</text>
+<rect x="373" y="138" width="296" height="106" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="373" y1="166" x2="669" y2="166" stroke="#000000" stroke-width="1.0"/>
+<text x="521.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">SOC Overview &amp; IOCs</text>
+<text x="521.0" y="193.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">KPI &amp; Origin Metrics</text>
+<text x="521.0" y="209.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">IOC Investigation Table</text>
+<text x="521.0" y="224.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">On-Demand Enrich Modal</text>
+<rect x="691" y="138" width="296" height="106" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="691" y1="166" x2="987" y2="166" stroke="#000000" stroke-width="1.0"/>
+<text x="839.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Correlation &amp; Telemetry</text>
+<text x="839.0" y="193.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Incident Graph View</text>
+<text x="839.0" y="209.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Suricata Import Modal</text>
+<text x="839.0" y="224.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Live SSE Stream Feed</text>
+<rect x="1009" y="138" width="296" height="106" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="1009" y1="166" x2="1305" y2="166" stroke="#000000" stroke-width="1.0"/>
+<text x="1157.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Risk &amp; MITRE Views</text>
+<text x="1157.0" y="193.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">5-Factor Weight Tuner</text>
+<text x="1157.0" y="209.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">AI Detector Metadata</text>
+<text x="1157.0" y="224.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">14-Tactic ATT&amp;CK Matrix</text>
+<rect x="1327" y="138" width="296" height="106" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="1327" y1="166" x2="1623" y2="166" stroke="#000000" stroke-width="1.0"/>
+<text x="1475.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Admin &amp; Evaluation</text>
+<text x="1475.0" y="193.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">User Management (Admin)</text>
+<text x="1475.0" y="209.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">CTI Vault Settings</text>
+<text x="1475.0" y="224.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">20-Sample Benchmark</text>
+<line x1="620" y1="260" x2="620" y2="325" stroke="#000000" stroke-width="1.7" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="488.4" y="280.8" width="263.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="620" y="296.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">HTTPS REST API (/api/v1/*) + JWT Bearer</text>
+<line x1="1240" y1="325" x2="1240" y2="260" stroke="#000000" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="1056.9" y="280.8" width="366.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="1240" y="296.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Real-Time SSE (/telemetry/stream via single-use ticket)</text>
+<rect x="35" y="325" width="315" height="515" rx="8" ry="8" fill="#ffffff" stroke="#000000" stroke-width="2.0" stroke-dasharray="6,4"/>
+<text x="192" y="352" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000">EXTERNAL SOURCES</text>
+<text x="192" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="italic" fill="#000000">CTI Feeds &amp; Telemetry Inputs</text>
+<rect x="52" y="388" width="281" height="130" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="52" y1="416" x2="333" y2="416" stroke="#000000" stroke-width="1.0"/>
+<text x="192.5" y="407" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">5 External CTI Providers</text>
+<text x="192.5" y="440.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Feodo Tracker (Bulk C2 IPs)</text>
+<text x="192.5" y="455.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">URLhaus (Malware URLs)</text>
+<text x="192.5" y="471.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">AbuseIPDB (IP Reputation)</text>
+<text x="192.5" y="486.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">VirusTotal v3 (Multi-Engine)</text>
+<text x="192.5" y="502.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">AlienVault OTX (Threat Pulses)</text>
+<rect x="52" y="545" width="281" height="130" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="52" y1="573" x2="333" y2="573" stroke="#000000" stroke-width="1.0"/>
+<text x="192.5" y="564" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Suricata NIDS Logs</text>
+<text x="192.5" y="604.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">EVE JSON (alert, dns, http, tls, flow)</text>
+<text x="192.5" y="620.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Manual File / Raw Upload Import</text>
+<text x="192.5" y="635.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Continuous Tailer (eve.json)</text>
+<text x="192.5" y="651.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Persistent Byte-Offset Checkpoint</text>
+<rect x="52" y="700" width="281" height="120" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="52" y1="728" x2="333" y2="728" stroke="#000000" stroke-width="1.0"/>
+<text x="192.5" y="719" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Host &amp; API Telemetry</text>
+<text x="192.5" y="754.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Windows Live Network Sensor</text>
+<text x="192.5" y="770.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">(netstat -ano + tasklist PID map)</text>
+<text x="192.5" y="785.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">REST /ingest &amp; /batch Endpoints</text>
+<text x="192.5" y="801.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Synthetic C2 / Log Generator</text>
+<rect x="390" y="325" width="1255" height="515" rx="8" ry="8" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<text x="410" y="350" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#000000">TIER 2: FASTAPI APPLICATION &amp; ANALYTICS LAYER  (Python 3.11  |  FastAPI  |  Uvicorn ASGI)</text>
+<rect x="412" y="384" width="275" height="165" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="412" y1="412" x2="687" y2="412" stroke="#000000" stroke-width="1.0"/>
+<text x="549.5" y="403" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Auth &amp; RBAC Gateway</text>
+<text x="549.5" y="453.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">OAuth2 Bearer + JWT (HS256)</text>
+<text x="549.5" y="469.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">bcrypt Hashing &amp; token_version</text>
+<text x="549.5" y="484.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Single-Use SSE Stream Tickets</text>
+<text x="549.5" y="500.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Role Enforcement:</text>
+<text x="549.5" y="515.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Admin / Analyst / Viewer</text>
+<rect x="712" y="384" width="295" height="165" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="712" y1="412" x2="1007" y2="412" stroke="#000000" stroke-width="1.0"/>
+<text x="859.5" y="403" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">CTI Registry &amp; Scheduler</text>
+<text x="859.5" y="453.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">CTIProviderRegistry (5 Adapters)</text>
+<text x="859.5" y="469.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">CTIScheduler (3600s Bulk Sync)</text>
+<text x="859.5" y="484.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Provider Failure Isolation</text>
+<text x="859.5" y="500.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">CTIVaultService (DPAPI + Fernet)</text>
+<text x="859.5" y="515.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Evaluation Benchmark Service</text>
+<rect x="1032" y="384" width="285" height="165" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1032" y1="412" x2="1317" y2="412" stroke="#000000" stroke-width="1.0"/>
+<text x="1174.5" y="403" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Normalization &amp; Enrichment</text>
+<text x="1174.5" y="453.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">defang_clean ([.], hxxp)</text>
+<text x="1174.5" y="469.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">RFC Type Detection &amp; Validation</text>
+<text x="1174.5" y="484.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Canonical Key &amp; Async IOC Lock</text>
+<text x="1174.5" y="500.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">24h TTL Cache &amp; Record Merge</text>
+<text x="1174.5" y="515.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Reputation, Malware &amp; Geo Agg.</text>
+<rect x="1342" y="384" width="282" height="165" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1342" y1="412" x2="1624" y2="412" stroke="#000000" stroke-width="1.0"/>
+<text x="1483.0" y="403" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Telemetry Pipeline &amp; SSE</text>
+<text x="1483.0" y="453.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Suricata Parser &amp; Live Sensor</text>
+<text x="1483.0" y="469.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">SHA-256 event_hash Deduplication</text>
+<text x="1483.0" y="484.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">TelemetryBroadcaster (Async Queues)</text>
+<text x="1483.0" y="500.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">TelemetryReconciler (60s Worker,</text>
+<text x="1483.0" y="515.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Lease Fencing, Max 3 Attempts)</text>
+<rect x="412" y="620" width="305" height="190" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="412" y1="648" x2="717" y2="648" stroke="#000000" stroke-width="1.0"/>
+<text x="564.5" y="639" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Correlation Engine</text>
+<text x="564.5" y="694.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">IOCFastMatcher O(1) Memory Indexes</text>
+<text x="564.5" y="709.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">(IP, Domain, URL, Hash)</text>
+<text x="564.5" y="725.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Live Event &amp; Global Scan (2000 logs)</text>
+<text x="564.5" y="740.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Correlation Strength Formula:</text>
+<text x="564.5" y="756.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">min(100, 30 + 15*Hosts + 4*Events)</text>
+<text x="564.5" y="771.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Builds Incident Graph (Nodes/Links)</text>
+<rect x="742" y="620" width="315" height="190" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="742" y1="648" x2="1057" y2="648" stroke="#000000" stroke-width="1.0"/>
+<text x="899.5" y="639" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">ML Threat &amp; Anomaly Analysis</text>
+<text x="899.5" y="694.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Extracts 15 Telemetry Features</text>
+<text x="899.5" y="709.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">(bytes, ratio, ports, proto, entropy)</text>
+<text x="899.5" y="725.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">RandomForestClassifier (5 classes:</text>
+<text x="899.5" y="740.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">BENIGN, SCAN, C2, BRUTE, EXFIL)</text>
+<text x="899.5" y="756.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">IsolationForest (Outlier Score &gt;= 75)</text>
+<text x="899.5" y="771.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Heuristic Fallback &amp; Pattern Scorer</text>
+<rect x="1082" y="620" width="285" height="190" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1082" y1="648" x2="1367" y2="648" stroke="#000000" stroke-width="1.0"/>
+<text x="1224.5" y="639" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">5-Factor Risk Scorer</text>
+<text x="1224.5" y="694.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Risk = 100*(w_s*S + w_c*C + w_r*R</text>
+<text x="1224.5" y="709.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">        + w_t*T + w_k*K)</text>
+<text x="1224.5" y="725.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">S: Severity+Rep (0.25) | C: Conf (0.20)</text>
+<text x="1224.5" y="740.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">R: Reliability (0.15) | T: Decay (0.15)</text>
+<text x="1224.5" y="756.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">K = 0.7*Corr + 0.3*ML (0.25)</text>
+<text x="1224.5" y="771.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Tier Output &amp; Text Explanations</text>
+<rect x="1392" y="620" width="232" height="190" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1392" y1="648" x2="1624" y2="648" stroke="#000000" stroke-width="1.0"/>
+<text x="1508.0" y="639" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">MITRE ATT&amp;CK Mapper</text>
+<text x="1508.0" y="694.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Maps Category, Tags &amp;</text>
+<text x="1508.0" y="709.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Malware Families</text>
+<text x="1508.0" y="725.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">14 Enterprise Tactics</text>
+<text x="1508.0" y="740.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">(TA0043 to TA0040)</text>
+<text x="1508.0" y="756.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">16 ATT&amp;CK Techniques</text>
+<text x="1508.0" y="771.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Coverage Matrix API</text>
+<polyline points="333,453 364,453 364,366 860,366 860,384" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="523.5" y="354.8" width="173.0" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="610" y="370.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">CTI Feed &amp; Lookup Queries</text>
+<polyline points="333,610 364,610 364,578 1465,578 1465,549" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="333,760 376,760 376,588 1485,588 1485,549" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1217.1" y="570.8" width="185.9" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="1310" y="586.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Normalized Telemetry Events</text>
+<line x1="1007" y1="466" x2="1032" y2="466" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1175,549 1175,562 1535,562 1535,620" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1415,549 1415,603 565,603 565,620" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<line x1="717" y1="715" x2="742" y2="715" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1057" y1="715" x2="1082" y2="715" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1508,810 1508,825 565,825 565,810" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="35" y="900" width="1610" height="215" rx="8" ry="8" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<text x="55" y="926" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#000000">TIER 3: DATABASE &amp; LOCAL STORAGE LAYER  (ResilientCollection Active Persistence Engine)</text>
+<path d="M 65 962 L 65 1083 A 145.0 12 0 0 0 355 1083 L 355 962 Z" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<ellipse cx="210.0" cy="962" rx="145.0" ry="12" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+<text x="210" y="995" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#000000">SQLite 3 WAL Store (Active)</text>
+<text x="210" y="1020.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">backend/data/threatlens.db</text>
+<text x="210" y="1034.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">PRAGMA journal_mode=WAL</text>
+<text x="210" y="1049.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Collections: iocs, telemetry,</text>
+<text x="210" y="1063.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">correlations, users, collector_state</text>
+<rect x="395" y="950" width="315" height="145" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="395" y1="978" x2="710" y2="978" stroke="#000000" stroke-width="1.0"/>
+<text x="552.5" y="969" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">JSON Mirrors &amp; Feed Cache</text>
+<text x="552.5" y="1009.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">backend/data/*.json (Mirrors)</text>
+<text x="552.5" y="1025.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">iocs.json, telemetry.json,</text>
+<text x="552.5" y="1040.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">correlations.json, users.json</text>
+<text x="552.5" y="1056.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">cache_feodotracker.json, cache_urlhaus.json</text>
+<text x="552.5" y="1071.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Guarded by .single_worker.lock</text>
+<rect x="745" y="950" width="295" height="145" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="745" y1="978" x2="1040" y2="978" stroke="#000000" stroke-width="1.0"/>
+<text x="892.5" y="969" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">Encrypted CTI Key Vault</text>
+<text x="892.5" y="1017.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">%LOCALAPPDATA%/ThreatLens/vault/</text>
+<text x="892.5" y="1032.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">vault.json (Fernet AES-128-CBC/HMAC)</text>
+<text x="892.5" y="1048.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">.master.dpapi (Windows DPAPI)</text>
+<text x="892.5" y="1063.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Strict User/SYSTEM ACLs + Lock</text>
+<rect x="1075" y="950" width="265" height="145" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1075" y1="978" x2="1340" y2="978" stroke="#000000" stroke-width="1.0"/>
+<text x="1207.5" y="969" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#000000">ML Model Artifacts</text>
+<text x="1207.5" y="1017.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">backend/app/data/ml/</text>
+<text x="1207.5" y="1032.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">threatlens_rf.joblib</text>
+<text x="1207.5" y="1048.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">threatlens_iforest.joblib</text>
+<text x="1207.5" y="1063.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">model_metadata.json</text>
+<rect x="1375" y="950" width="245" height="145" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="1.4" stroke-dasharray="6,4"/>
+<line x1="1375" y1="978" x2="1620" y2="978" stroke="#000000" stroke-width="1.0"/>
+<text x="1497.5" y="969" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000">MongoDB Connector (Inactive)</text>
+<text x="1497.5" y="1017.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">AsyncIOMotorClient (:27017)</text>
+<text x="1497.5" y="1032.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">Status: Offline in current</text>
+<text x="1497.5" y="1048.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">local deployment; Resilient</text>
+<text x="1497.5" y="1063.75" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#000000">SQLite/JSON fallback active</text>
+<polyline points="520,840 520,870 210,870 210,950" fill="none" stroke="#000000" stroke-width="1.7" stroke-linejoin="round" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="265.6" y="858.8" width="198.8" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="365" y="874.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Primary SQLite WAL Read/Write</text>
+<line x1="355" y1="1022" x2="395" y2="1022" stroke="#000000" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="892" y1="840" x2="892" y2="950" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="828.0" y="858.8" width="127.9" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="892" y="874.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Vault Keys (DPAPI)</text>
+<line x1="1207" y1="840" x2="1207" y2="950" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="1139.8" y="858.8" width="134.4" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="1207" y="874.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Load .joblib Models</text>
+<polyline points="1497,840 1497,950" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="1423.4" y="858.8" width="147.2" height="22.5" fill="#ffffff" stroke="none"/>
+<text x="1497" y="874.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#000000">Conditional (Offline)</text>
+</svg>
