@@ -137,6 +137,9 @@ class ResilientCollection:
         self._unique_indexes: Dict[str, set] = {}
         self._index_options: Dict[str, Dict[str, Any]] = {}
         self._mirror_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._data_version: int = 0
+        self._mirrored_version: int = 0
         self._last_mirror_error: Optional[str] = None
         self._mirror_dirty: bool = False
         self._load_from_disk()
@@ -314,12 +317,16 @@ class ResilientCollection:
     def _save_json_mirror(self) -> bool:
         """Writes an atomic-swap JSON snapshot (via os.replace) of in-memory collection state after SQLite commit."""
         retry_delays = (0.05, 0.1, 0.2, 0.4)
+        # Lock order invariant: always acquire _mirror_lock before _state_lock (never reverse).
         with self._mirror_lock:
-            snapshot = list(self.data)
             temp_path = f"{self.file_path}.{uuid.uuid4().hex[:8]}.tmp"
             try:
+                with self._state_lock:
+                    snapshot_version = self._data_version
+                    snapshot_json = json.dumps(self.data, cls=DateTimeEncoder, indent=2)
+
                 with open(temp_path, "w", encoding="utf-8") as f:
-                    json.dump(snapshot, f, cls=DateTimeEncoder, indent=2)
+                    f.write(snapshot_json)
                     f.flush()
                     os.fsync(f.fileno())
 
@@ -327,8 +334,11 @@ class ResilientCollection:
                 for attempt in range(len(retry_delays) + 1):
                     try:
                         os.replace(temp_path, self.file_path)
-                        self._last_mirror_error = None
-                        self._mirror_dirty = False
+                        with self._state_lock:
+                            if snapshot_version > self._mirrored_version:
+                                self._mirrored_version = snapshot_version
+                            self._last_mirror_error = None
+                            self._mirror_dirty = self._data_version > self._mirrored_version
                         return True
                     except (PermissionError, OSError) as err:
                         is_transient_win = isinstance(err, PermissionError) or getattr(err, "winerror", None) in (5, 32)
@@ -339,8 +349,9 @@ class ResilientCollection:
                 if last_err is not None:
                     raise last_err
             except Exception as e:
-                self._last_mirror_error = str(e)
-                self._mirror_dirty = True
+                with self._state_lock:
+                    self._last_mirror_error = str(e)
+                    self._mirror_dirty = True
                 logger.error(f"Failed to persist collection '{self.name}' to JSON disk: {e}")
                 return False
             finally:
@@ -349,12 +360,15 @@ class ResilientCollection:
                         os.remove(temp_path)
                     except OSError:
                         pass
-        self._mirror_dirty = True
+        with self._state_lock:
+            self._mirror_dirty = True
         return False
 
     def sync_json_mirror(self) -> bool:
         """Flushes pending JSON mirror snapshot if out of sync or missing on disk."""
-        if not self._mirror_dirty and os.path.exists(self.file_path):
+        with self._state_lock:
+            needs_sync = self._mirror_dirty or (self._data_version > self._mirrored_version)
+        if not needs_sync and os.path.exists(self.file_path):
             return True
         return self._save_json_mirror()
 
@@ -512,11 +526,14 @@ class ResilientCollection:
                     )
 
         self._persist_changes(upserted_docs=[doc_copy], mirror_json=False)
-        self.data.append(doc_copy)
-        for key, existing_vals in self._unique_indexes.items():
-            should_idx, val = self._extract_index_entry(key, doc_copy)
-            if should_idx:
-                existing_vals.add(val)
+        with self._state_lock:
+            self.data.append(doc_copy)
+            for key, existing_vals in self._unique_indexes.items():
+                should_idx, val = self._extract_index_entry(key, doc_copy)
+                if should_idx:
+                    existing_vals.add(val)
+            self._data_version += 1
+            self._mirror_dirty = True
         self._save_json_mirror()
         class InsertResult:
             def __init__(self, id_val):
@@ -564,12 +581,15 @@ class ResilientCollection:
             inserted_docs.append(doc_copy)
 
         self._persist_changes(upserted_docs=inserted_docs, mirror_json=False)
-        for doc_copy in inserted_docs:
-            self.data.append(doc_copy)
-            for key, existing_vals in self._unique_indexes.items():
-                should_idx, val = self._extract_index_entry(key, doc_copy)
-                if should_idx:
-                    existing_vals.add(val)
+        with self._state_lock:
+            for doc_copy in inserted_docs:
+                self.data.append(doc_copy)
+                for key, existing_vals in self._unique_indexes.items():
+                    should_idx, val = self._extract_index_entry(key, doc_copy)
+                    if should_idx:
+                        existing_vals.add(val)
+            self._data_version += 1
+            self._mirror_dirty = True
         self._save_json_mirror()
         class InsertManyResult:
             def __init__(self, ids):
@@ -690,9 +710,12 @@ class ResilientCollection:
 
             # 3. Persist simulated state to SQLite transactionally BEFORE mutating in-memory doc
             self._persist_changes(upserted_docs=[simulated], mirror_json=False)
-            target.clear()
-            target.update(simulated)
-            self._rebuild_unique_indexes()
+            with self._state_lock:
+                target.clear()
+                target.update(simulated)
+                self._rebuild_unique_indexes()
+                self._data_version += 1
+                self._mirror_dirty = True
             self._save_json_mirror()
             return {"matched": 1, "modified": 1}
         elif upsert:
@@ -721,8 +744,11 @@ class ResilientCollection:
                     )
 
             self._persist_changes(upserted_docs=[new_doc], mirror_json=False)
-            self.data.append(new_doc)
-            self._rebuild_unique_indexes()
+            with self._state_lock:
+                self.data.append(new_doc)
+                self._rebuild_unique_indexes()
+                self._data_version += 1
+                self._mirror_dirty = True
             self._save_json_mirror()
             return {"matched": 0, "upserted": new_doc["_id"]}
         return {"matched": 0, "modified": 0}
@@ -779,21 +805,28 @@ class ResilientCollection:
                         )
 
         # 3. Persist simulated state to SQLite transactionally BEFORE mutating in-memory doc
-        before_copy = dict(target)
         self._persist_changes(upserted_docs=[simulated], mirror_json=False)
-        target.clear()
-        target.update(simulated)
-        self._rebuild_unique_indexes()
+        with self._state_lock:
+            before_copy = dict(target)
+            target.clear()
+            target.update(simulated)
+            self._rebuild_unique_indexes()
+            self._data_version += 1
+            self._mirror_dirty = True
+            ret_doc = dict(target) if return_after else before_copy
         self._save_json_mirror()
-        return dict(target) if return_after else before_copy
+        return ret_doc
 
     async def delete_many(self, query: Dict[str, Any]):
         initial = len(self.data)
         if not query:
             self._persist_changes(clear_all=True, mirror_json=False)
-            self.data = []
-            deleted = initial
-            self._rebuild_unique_indexes()
+            with self._state_lock:
+                self.data = []
+                deleted = initial
+                self._rebuild_unique_indexes()
+                self._data_version += 1
+                self._mirror_dirty = True
             self._save_json_mirror()
         else:
             remaining = []
@@ -805,11 +838,17 @@ class ResilientCollection:
                     remaining.append(item)
             if deleted_ids:
                 self._persist_changes(deleted_ids=deleted_ids, mirror_json=False)
-            self.data = remaining
-            deleted = initial - len(self.data)
-            self._rebuild_unique_indexes()
-            if deleted_ids:
+                deleted_id_set = set(deleted_ids)
+                with self._state_lock:
+                    prev_len = len(self.data)
+                    self.data = [d for d in self.data if str(d.get("_id")) not in deleted_id_set]
+                    deleted = prev_len - len(self.data)
+                    self._rebuild_unique_indexes()
+                    self._data_version += 1
+                    self._mirror_dirty = True
                 self._save_json_mirror()
+            else:
+                deleted = 0
         class DeleteResult:
             def __init__(self, count):
                 self.deleted_count = count
@@ -1090,8 +1129,14 @@ async def persist_ioc_and_correlation_atomically(
     corr_col: Any,
     corr_filter: Dict[str, Any],
     corr_set: Dict[str, Any],
+    flush_mirror: bool = True,
 ) -> Optional[str]:
-    """Persists synchronized IOC and Correlation updates atomically under SQLite, with compensation fallback otherwise."""
+    """Persists synchronized IOC and Correlation updates atomically under SQLite, with compensation fallback otherwise.
+
+    When flush_mirror=False on ResilientCollection, SQLite commit and in-memory updates remain
+    per-call atomic while JSON mirror writes are deferred (marking _mirror_dirty=True) for a
+    single caller-managed sync_json_mirror() flush.
+    """
     iocs_unpatched = getattr(getattr(iocs_col, "update_one", None), "__func__", None) is ResilientCollection.update_one
     corr_unpatched = getattr(getattr(corr_col, "update_one", None), "__func__", None) is ResilientCollection.update_one
     if (
@@ -1133,22 +1178,30 @@ async def persist_ioc_and_correlation_atomically(
             conn.close()
 
         if ioc_sim is not None:
-            if ioc_upsert:
-                iocs_col.data.append(ioc_sim)
-            elif ioc_target is not None:
-                ioc_target.clear()
-                ioc_target.update(ioc_sim)
-            iocs_col._rebuild_unique_indexes()
-            iocs_col._save_json_mirror()
+            with iocs_col._state_lock:
+                if ioc_upsert:
+                    iocs_col.data.append(ioc_sim)
+                elif ioc_target is not None:
+                    ioc_target.clear()
+                    ioc_target.update(ioc_sim)
+                iocs_col._rebuild_unique_indexes()
+                iocs_col._data_version += 1
+                iocs_col._mirror_dirty = True
+            if flush_mirror:
+                iocs_col._save_json_mirror()
 
         if corr_sim is not None:
-            if corr_upsert:
-                corr_col.data.append(corr_sim)
-            elif corr_target is not None:
-                corr_target.clear()
-                corr_target.update(corr_sim)
-            corr_col._rebuild_unique_indexes()
-            corr_col._save_json_mirror()
+            with corr_col._state_lock:
+                if corr_upsert:
+                    corr_col.data.append(corr_sim)
+                elif corr_target is not None:
+                    corr_target.clear()
+                    corr_target.update(corr_sim)
+                corr_col._rebuild_unique_indexes()
+                corr_col._data_version += 1
+                corr_col._mirror_dirty = True
+            if flush_mirror:
+                corr_col._save_json_mirror()
             return str(corr_sim.get("_id"))
         return None
 

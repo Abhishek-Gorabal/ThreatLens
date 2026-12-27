@@ -2,7 +2,7 @@ import logging
 import asyncio
 import os
 import uuid
-from typing import List, Dict, Any, Optional, Set
+from typing import List, Dict, Any, Optional, Set, Tuple
 from datetime import datetime, timedelta, timezone
 
 
@@ -15,6 +15,7 @@ from app.models.ioc import IOCItem, IOCType
 from app.models.alert import TelemetryLog
 from app.models.correlation import CorrelationResult, CorrelatedNode, CorrelatedLink
 from app.database import (
+    ResilientCollection,
     get_collection,
     build_id_filter,
     find_existing_ioc,
@@ -39,6 +40,56 @@ _CORRELATION_TELEMETRY_PROJECTION = {
     "file_hash": 1,
     "host_name": 1,
 }
+
+
+class _TelemetryCorrelationIndex:
+    """Pre-canonicalized index over a telemetry batch for global correlation.
+
+    Preserves exact semantics of CorrelationEngine.correlate_ioc_with_telemetry():
+    - IP: RFC 5952 canonical equality against dst_ip or src_ip (empty string when falsy),
+      recording each log position at most once per IP key.
+    - Domain: substring match (`ioc_canon in domain_canon`) for logs with truthy `log.domain`.
+    - URL: exact or substring match (`url_canon == ioc_canon or ioc_canon in url_canon`)
+      for logs with truthy `log.url`, preserving path/query/fragment case.
+    - Hash (md5/sha1/sha256): `log.file_hash.strip().lower() == ioc_canon` (no defang clean)
+      for logs with truthy `log.file_hash`.
+    - Stores ascending positional indices so duplicate telemetry entries and ordering match
+      the unindexed linear scan exactly.
+    """
+
+    def __init__(self, telemetry_logs: List[TelemetryLog]):
+        self.logs = telemetry_logs
+        self.ip_index: Dict[str, List[int]] = {}
+        self.hash_index: Dict[str, List[int]] = {}
+        self.domain_entries: List[Tuple[str, int]] = []
+        self.url_entries: List[Tuple[str, int]] = []
+
+        for idx, log in enumerate(telemetry_logs):
+            dst_c = canonicalize_ioc_value(log.dst_ip, IOCType.IP) if log.dst_ip else ""
+            src_c = canonicalize_ioc_value(log.src_ip, IOCType.IP) if log.src_ip else ""
+            self.ip_index.setdefault(dst_c, []).append(idx)
+            if src_c != dst_c:
+                self.ip_index.setdefault(src_c, []).append(idx)
+
+            if log.domain:
+                self.domain_entries.append((canonicalize_ioc_value(log.domain, IOCType.DOMAIN), idx))
+
+            if log.url:
+                self.url_entries.append((canonicalize_ioc_value(log.url, IOCType.URL), idx))
+
+            if log.file_hash:
+                self.hash_index.setdefault(log.file_hash.strip().lower(), []).append(idx)
+
+    def match_logs(self, ioc_type_value: str, ioc_canon: str) -> List[TelemetryLog]:
+        if ioc_type_value == "ip":
+            return [self.logs[i] for i in self.ip_index.get(ioc_canon, ())]
+        if ioc_type_value == "domain":
+            return [self.logs[i] for dom_c, i in self.domain_entries if ioc_canon in dom_c]
+        if ioc_type_value == "url":
+            return [self.logs[i] for url_c, i in self.url_entries if url_c == ioc_canon or ioc_canon in url_c]
+        if ioc_type_value in ("md5", "sha1", "sha256"):
+            return [self.logs[i] for i in self.hash_index.get(ioc_canon, ())]
+        return []
 
 
 class IOCFastMatcher:
@@ -163,10 +214,14 @@ class CorrelationEngine:
     async def correlate_ioc_with_telemetry(
         self,
         ioc: IOCItem,
-        telemetry_logs: Optional[List[TelemetryLog]] = None
+        telemetry_logs: Optional[List[TelemetryLog]] = None,
+        telemetry_index: Optional[_TelemetryCorrelationIndex] = None,
     ) -> Optional[CorrelationResult]:
         """Correlates a specific IOC item against recent network and endpoint telemetry."""
-        if telemetry_logs is None:
+        if telemetry_index is not None:
+            if telemetry_logs is None:
+                telemetry_logs = telemetry_index.logs
+        elif telemetry_logs is None:
             telemetry_col = get_collection("telemetry")
             scan_limit = settings.CORRELATION_TELEMETRY_SCAN_LIMIT
             logs_cursor = (
@@ -181,31 +236,39 @@ class CorrelationEngine:
         affected_hosts = set()
         ioc_canon = canonicalize_ioc_value(ioc.value, ioc.ioc_type)
 
-        for log in telemetry_logs:
-            match = False
-            if ioc.ioc_type.value == "ip":
-                dst_c = canonicalize_ioc_value(log.dst_ip, IOCType.IP) if log.dst_ip else ""
-                src_c = canonicalize_ioc_value(log.src_ip, IOCType.IP) if log.src_ip else ""
-                if dst_c == ioc_canon or src_c == ioc_canon:
-                    match = True
-            elif ioc.ioc_type.value == "domain":
-                if log.domain and ioc_canon in canonicalize_ioc_value(log.domain, IOCType.DOMAIN):
-                    match = True
-            elif ioc.ioc_type.value == "url":
-                if log.url:
-                    url_canon = canonicalize_ioc_value(log.url, IOCType.URL)
-                    if url_canon == ioc_canon or ioc_canon in url_canon:
-                        match = True
-            elif ioc.ioc_type.value in ("md5", "sha1", "sha256"):
-                if log.file_hash and log.file_hash.strip().lower() == ioc_canon:
-                    match = True
-
-            if match:
-                matched_logs.append(log)
+        if telemetry_index is not None:
+            matched_logs = telemetry_index.match_logs(ioc.ioc_type.value, ioc_canon)
+            for log in matched_logs:
                 if log.host_name:
                     affected_hosts.add(log.host_name)
                 elif log.src_ip:
                     affected_hosts.add(f"host-{log.src_ip}")
+        else:
+            for log in telemetry_logs:
+                match = False
+                if ioc.ioc_type.value == "ip":
+                    dst_c = canonicalize_ioc_value(log.dst_ip, IOCType.IP) if log.dst_ip else ""
+                    src_c = canonicalize_ioc_value(log.src_ip, IOCType.IP) if log.src_ip else ""
+                    if dst_c == ioc_canon or src_c == ioc_canon:
+                        match = True
+                elif ioc.ioc_type.value == "domain":
+                    if log.domain and ioc_canon in canonicalize_ioc_value(log.domain, IOCType.DOMAIN):
+                        match = True
+                elif ioc.ioc_type.value == "url":
+                    if log.url:
+                        url_canon = canonicalize_ioc_value(log.url, IOCType.URL)
+                        if url_canon == ioc_canon or ioc_canon in url_canon:
+                            match = True
+                elif ioc.ioc_type.value in ("md5", "sha1", "sha256"):
+                    if log.file_hash and log.file_hash.strip().lower() == ioc_canon:
+                        match = True
+
+                if match:
+                    matched_logs.append(log)
+                    if log.host_name:
+                        affected_hosts.add(log.host_name)
+                    elif log.src_ip:
+                        affected_hosts.add(f"host-{log.src_ip}")
 
         if not matched_logs:
             return None
@@ -512,89 +575,108 @@ class CorrelationEngine:
             .to_list(scan_limit)
         )
         logs = [TelemetryLog(**l) for l in raw_logs]
+        telemetry_index = _TelemetryCorrelationIndex(logs)
 
         correlated_results: List[CorrelationResult] = []
+        any_persisted = False
         batch_size = 200
         offset = 0
-        while True:
-            ioc_docs = await iocs_col.find().skip(offset).limit(batch_size).to_list(batch_size)
-            if not ioc_docs:
-                break
-            offset += len(ioc_docs)
+        try:
+            while True:
+                ioc_docs = await iocs_col.find().skip(offset).limit(batch_size).to_list(batch_size)
+                if not ioc_docs:
+                    break
+                offset += len(ioc_docs)
 
-            for doc in ioc_docs:
-                snapshot_ioc = IOCItem(**doc)
-                canon = snapshot_ioc.canonical_value or canonicalize_ioc_value(snapshot_ioc.value, snapshot_ioc.ioc_type)
-                async with get_ioc_canonical_lock(canon):
-                    fresh_doc = await find_existing_ioc(iocs_col, snapshot_ioc.value, snapshot_ioc.ioc_type)
-                    ioc = IOCItem(**fresh_doc) if fresh_doc else snapshot_ioc
-                    res = await self.correlate_ioc_with_telemetry(ioc, telemetry_logs=logs)
-                    if not res:
-                        continue
+                for doc in ioc_docs:
+                    snapshot_ioc = IOCItem(**doc)
+                    canon = snapshot_ioc.canonical_value or canonicalize_ioc_value(snapshot_ioc.value, snapshot_ioc.ioc_type)
+                    async with get_ioc_canonical_lock(canon):
+                        fresh_doc = await find_existing_ioc(iocs_col, snapshot_ioc.value, snapshot_ioc.ioc_type)
+                        ioc = IOCItem(**fresh_doc) if fresh_doc else snapshot_ioc
+                        res = await self.correlate_ioc_with_telemetry(
+                            ioc,
+                            telemetry_logs=logs,
+                            telemetry_index=telemetry_index,
+                        )
+                        if not res:
+                            continue
 
-                    existing_corr = await self._find_existing_correlation(results_col, ioc)
-                    if existing_corr:
-                        existing_obj = CorrelationResult(**existing_corr)
-                        if existing_obj.id:
-                            res.id = str(existing_obj.id)
-                        res.incident_id = existing_obj.incident_id
-                        # Preserve any concurrently added telemetry IDs, hosts, or wider observation window
-                        merged_ids = list(dict.fromkeys(existing_obj.matched_telemetry_ids + res.matched_telemetry_ids))
-                        merged_hosts = list(dict.fromkeys(existing_obj.affected_hosts + res.affected_hosts))
-                        res.matched_telemetry_ids = merged_ids[:50]
-                        res.affected_hosts = merged_hosts
-                        res.matched_events_count = max(len(merged_ids), res.matched_events_count, existing_obj.matched_events_count)
-                        res.observed_time_window_start = min(
-                            _to_utc_naive(existing_obj.observed_time_window_start),
-                            _to_utc_naive(res.observed_time_window_start),
-                        )
-                        res.observed_time_window_end = max(
-                            _to_utc_naive(existing_obj.observed_time_window_end),
-                            _to_utc_naive(res.observed_time_window_end),
-                        )
-                        res.correlation_strength = min(
-                            100.0,
-                            30.0 + (len(res.affected_hosts) * 15.0) + (min(res.matched_events_count, 10) * 4.0),
-                        )
-                        res.explanation = (
-                            f"Indicator '{ioc.value}' ({ioc.ioc_type.value}) from {ioc.source} correlated with "
-                            f"{res.matched_events_count} local network telemetry events across {len(res.affected_hosts)} "
-                            f"distinct internal endpoint(s) between {res.observed_time_window_start.strftime('%Y-%m-%d %H:%M')} "
-                            f"and {res.observed_time_window_end.strftime('%Y-%m-%d %H:%M')} UTC. "
-                            f"Correlation strength assessed at {res.correlation_strength:.1f}%."
-                        )
+                        existing_corr = await self._find_existing_correlation(results_col, ioc)
+                        if existing_corr:
+                            existing_obj = CorrelationResult(**existing_corr)
+                            if existing_obj.id:
+                                res.id = str(existing_obj.id)
+                            res.incident_id = existing_obj.incident_id
+                            # Preserve any concurrently added telemetry IDs, hosts, or wider observation window
+                            merged_ids = list(dict.fromkeys(existing_obj.matched_telemetry_ids + res.matched_telemetry_ids))
+                            merged_hosts = list(dict.fromkeys(existing_obj.affected_hosts + res.affected_hosts))
+                            res.matched_telemetry_ids = merged_ids[:50]
+                            res.affected_hosts = merged_hosts
+                            res.matched_events_count = max(len(merged_ids), res.matched_events_count, existing_obj.matched_events_count)
+                            res.observed_time_window_start = min(
+                                _to_utc_naive(existing_obj.observed_time_window_start),
+                                _to_utc_naive(res.observed_time_window_start),
+                            )
+                            res.observed_time_window_end = max(
+                                _to_utc_naive(existing_obj.observed_time_window_end),
+                                _to_utc_naive(res.observed_time_window_end),
+                            )
+                            res.correlation_strength = min(
+                                100.0,
+                                30.0 + (len(res.affected_hosts) * 15.0) + (min(res.matched_events_count, 10) * 4.0),
+                            )
+                            res.explanation = (
+                                f"Indicator '{ioc.value}' ({ioc.ioc_type.value}) from {ioc.source} correlated with "
+                                f"{res.matched_events_count} local network telemetry events across {len(res.affected_hosts)} "
+                                f"distinct internal endpoint(s) between {res.observed_time_window_start.strftime('%Y-%m-%d %H:%M')} "
+                                f"and {res.observed_time_window_end.strftime('%Y-%m-%d %H:%M')} UTC. "
+                                f"Correlation strength assessed at {res.correlation_strength:.1f}%."
+                            )
 
-                    ml_anomaly, _ = ml_detector.evaluate_threat_pattern(
-                        ioc, res.matched_events_count, len(res.affected_hosts)
-                    )
-                    new_risk = calculate_risk_score(
-                        ioc, correlation_strength=res.correlation_strength, ml_anomaly_score=ml_anomaly
-                    )
-                    res.risk_score = new_risk.final_score
-                    res.severity = new_risk.severity_label.value
-                    for node in res.nodes:
-                        if node.node_type == "ioc":
-                            node.severity = new_risk.severity_label.value
+                        ml_anomaly, _ = ml_detector.evaluate_threat_pattern(
+                            ioc, res.matched_events_count, len(res.affected_hosts)
+                        )
+                        new_risk = calculate_risk_score(
+                            ioc, correlation_strength=res.correlation_strength, ml_anomaly_score=ml_anomaly
+                        )
+                        res.risk_score = new_risk.final_score
+                        res.severity = new_risk.severity_label.value
+                        for node in res.nodes:
+                            if node.node_type == "ioc":
+                                node.severity = new_risk.severity_label.value
 
-                    update_payload = res.model_dump(by_alias=True)
-                    update_payload.pop("_id", None)
-                    ioc_filter = {"_id": build_id_filter(fresh_doc["_id"])} if fresh_doc and fresh_doc.get("_id") else {"value": ioc.value}
-                    corr_filter = {"_id": build_id_filter(existing_corr["_id"])} if existing_corr and existing_corr.get("_id") else {"ioc_value": res.ioc_value}
-                    saved_corr_id = await persist_ioc_and_correlation_atomically(
-                        iocs_col=iocs_col,
-                        ioc_filter=ioc_filter,
-                        ioc_set={
-                            "risk": new_risk.model_dump(mode="json"),
-                            "severity": new_risk.severity_label.value,
-                            "updated_at": datetime.utcnow(),
-                        },
-                        corr_col=results_col,
-                        corr_filter=corr_filter,
-                        corr_set=update_payload,
-                    )
-                    if not res.id and saved_corr_id:
-                        res.id = saved_corr_id
-                    correlated_results.append(res)
+                        update_payload = res.model_dump(by_alias=True)
+                        update_payload.pop("_id", None)
+                        ioc_filter = {"_id": build_id_filter(fresh_doc["_id"])} if fresh_doc and fresh_doc.get("_id") else {"value": ioc.value}
+                        corr_filter = {"_id": build_id_filter(existing_corr["_id"])} if existing_corr and existing_corr.get("_id") else {"ioc_value": res.ioc_value}
+                        saved_corr_id = await persist_ioc_and_correlation_atomically(
+                            iocs_col=iocs_col,
+                            ioc_filter=ioc_filter,
+                            ioc_set={
+                                "risk": new_risk.model_dump(mode="json"),
+                                "severity": new_risk.severity_label.value,
+                                "updated_at": datetime.utcnow(),
+                            },
+                            corr_col=results_col,
+                            corr_filter=corr_filter,
+                            corr_set=update_payload,
+                            flush_mirror=False,
+                        )
+                        any_persisted = True
+                        if not res.id and saved_corr_id:
+                            res.id = saved_corr_id
+                        correlated_results.append(res)
+        finally:
+            if any_persisted:
+                for col in (iocs_col, results_col):
+                    if isinstance(col, ResilientCollection):
+                        try:
+                            col.sync_json_mirror()
+                        except Exception as flush_err:
+                            logger.warning(
+                                f"Deferred JSON mirror flush failed for collection '{col.name}': {flush_err}"
+                            )
         return correlated_results
 
 
