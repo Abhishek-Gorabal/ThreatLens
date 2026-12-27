@@ -1,9 +1,24 @@
+import base64
 import httpx
 import logging
+import math
+from urllib.parse import quote
 from typing import List, Dict, Any, Optional
 from app.services.cti.base import BaseCTICollector
 
 logger = logging.getLogger("threatlens.cti.virustotal")
+
+
+def _safe_nonneg_int(raw: Any) -> int:
+    if raw is None or isinstance(raw, bool):
+        return 0
+    try:
+        num = float(raw)
+    except (TypeError, ValueError):
+        return 0
+    if not math.isfinite(num) or num < 0:
+        return 0
+    return int(num)
 
 CURATED_VT_INDICATORS = [
     {
@@ -73,39 +88,76 @@ class VirusTotalService(BaseCTICollector):
         return CURATED_VT_INDICATORS[:limit]
 
     async def query_indicator(self, value: str, ioc_type: str) -> Optional[Dict[str, Any]]:
+        clean_val = (value or "").strip()
+        ioc_type_norm = (ioc_type or "").lower()
+        if not clean_val:
+            return None
         if self.can_query_live():
             try:
                 headers = {"x-apikey": self.api_key}
+                encoded_val = quote(clean_val, safe="")
+                url_id = (
+                    base64.urlsafe_b64encode(clean_val.encode("utf-8")).decode("ascii").rstrip("=")
+                    if ioc_type_norm == "url"
+                    else ""
+                )
                 endpoint_map = {
-                    "ip": f"ip_addresses/{value}",
-                    "domain": f"domains/{value}",
-                    "sha256": f"files/{value}",
-                    "md5": f"files/{value}",
+                    "ip": f"ip_addresses/{encoded_val}",
+                    "domain": f"domains/{encoded_val}",
+                    "url": f"urls/{url_id}",
+                    "sha256": f"files/{encoded_val}",
+                    "sha1": f"files/{encoded_val}",
+                    "md5": f"files/{encoded_val}",
                 }
-                endpoint = endpoint_map.get(ioc_type)
+                endpoint = endpoint_map.get(ioc_type_norm)
                 if endpoint:
                     async with httpx.AsyncClient(timeout=8.0) as client:
                         resp = await client.get(f"{self.base_url}/{endpoint}", headers=headers)
                         self.last_status_code = resp.status_code
                         if resp.status_code == 200:
-                            self.record_success(1)
-                            data = resp.json().get("data", {}).get("attributes", {})
-                            stats = data.get("last_analysis_stats", {})
-                            malicious = stats.get("malicious", 0)
-                            total = sum(stats.values()) or 1
-                            ratio = (malicious / total) * 100
+                            payload = resp.json()
+                            if not isinstance(payload, dict):
+                                logger.warning("VirusTotal query returned non-dict JSON payload.")
+                                return None
+                            raw_outer = payload.get("data")
+                            if not isinstance(raw_outer, dict):
+                                logger.warning("VirusTotal query returned non-dict 'data' field.")
+                                return None
+                            raw_attrs = raw_outer.get("attributes")
+                            data = raw_attrs if isinstance(raw_attrs, dict) else {}
+                            raw_stats = data.get("last_analysis_stats")
+                            stats = raw_stats if isinstance(raw_stats, dict) else {}
+                            malicious = _safe_nonneg_int(stats.get("malicious", 0))
+                            total = sum(_safe_nonneg_int(v) for v in stats.values()) or 1
+                            ratio = (malicious / total) * 100.0
+                            if malicious > 0:
+                                self.record_success(1)
+                            else:
+                                self.record_success()
                             last_analysis = data.get("last_analysis_date") or data.get("last_modification_date")
+                            meaningful_name = data.get("meaningful_name")
+                            malware_families = (
+                                [meaningful_name.strip()]
+                                if malicious > 0 and isinstance(meaningful_name, str) and meaningful_name.strip()
+                                else []
+                            )
+                            raw_tags = data.get("tags")
+                            tags = (
+                                [t.strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+                                if isinstance(raw_tags, list)
+                                else []
+                            )
                             return {
-                                "value": value,
-                                "ioc_type": ioc_type,
+                                "value": clean_val,
+                                "ioc_type": ioc_type_norm,
                                 "source": self.name,
-                                "threat_category": "Malicious Detection" if malicious > 5 else "Clean/Unrated",
-                                "confidence": min(100.0, ratio * 1.5),
-                                "severity": "CRITICAL" if malicious > 15 else ("HIGH" if malicious > 5 else "LOW"),
-                                "malware_families": [data.get("meaningful_name", "Unknown Malware")],
-                                "tags": data.get("tags", []),
+                                "threat_category": "Malicious Detection" if malicious > 5 else ("Suspicious Detection" if malicious > 0 else "Clean/Unrated"),
+                                "confidence": round(min(100.0, max(0.0, ratio * 1.5)), 2),
+                                "severity": "CRITICAL" if malicious > 15 else ("HIGH" if malicious > 5 else ("MEDIUM" if malicious > 0 else "INFORMATIONAL")),
+                                "malware_families": malware_families,
+                                "tags": tags,
                                 "country": data.get("country"),
-                                "reputation_score": float(malicious * 5),
+                                "reputation_score": round(min(100.0, max(0.0, float(malicious * 5))), 2),
                                 "last_reported": last_analysis,
                                 "is_simulated": False,
                                 "data_origin": "live_api"
@@ -124,6 +176,6 @@ class VirusTotalService(BaseCTICollector):
                 logger.warning(f"VirusTotal query failed ({e.__class__.__name__})")
 
         for item in CURATED_VT_INDICATORS:
-            if item["value"].lower() == value.lower():
+            if item["value"].lower() == clean_val.lower():
                 return item
         return None

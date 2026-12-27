@@ -16,9 +16,10 @@ SHA256_REGEX = re.compile(r"^[a-fA-F0-9]{64}$")
 
 MAX_IOC_LENGTH = 2048
 
-# Provenance quality ranking: live_api (3) > curated_fallback (2) > synthetic (1)
+# Provenance quality ranking: live_api (4) > cached_feed (3) > curated_fallback (2) > synthetic (1)
 ORIGIN_PRECEDENCE: Dict[str, int] = {
-    DataOrigin.LIVE_API.value: 3,
+    DataOrigin.LIVE_API.value: 4,
+    DataOrigin.CACHED_FEED.value: 3,
     DataOrigin.CURATED_FALLBACK.value: 2,
     DataOrigin.SYNTHETIC.value: 1,
 }

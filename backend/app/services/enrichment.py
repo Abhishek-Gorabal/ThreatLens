@@ -37,6 +37,7 @@ async def enrich_indicator(ioc: IOCItem, force: bool = False) -> IOCItem:
     tags: List[str] = list(ioc.tags or [])
     sources: List[str] = list(ioc.sources or ([ioc.source] if ioc.source else []))
     successful_live_providers: List[str] = []
+    cached_hit_providers: List[str] = []
 
     # 1. Query AbuseIPDB if IP
     if ioc.ioc_type.value == "ip":
@@ -118,11 +119,16 @@ async def enrich_indicator(ioc: IOCItem, force: bool = False) -> IOCItem:
     except Exception as e:
         logger.warning(f"AlienVault OTX enrichment query failed for indicator: {type(e).__name__}")
 
-    # 4. Query Feodo Tracker if IP
+    # 4. Query Feodo Tracker if IP (cache/fallback-only lookup)
     if ioc.ioc_type.value == "ip":
         try:
             feodo_data = await cti_registry.feodotracker.query_indicator(ioc.value, "ip")
             if feodo_data:
+                provider_origin = feodo_data.get("data_origin")
+                if provider_origin == "live_api" or provider_origin == DataOrigin.LIVE_API:
+                    successful_live_providers.append("Feodo Tracker (abuse.ch)")
+                elif provider_origin == "cached_feed" or provider_origin == DataOrigin.CACHED_FEED:
+                    cached_hit_providers.append("Feodo Tracker (abuse.ch)")
                 sources.append("Feodo Tracker (abuse.ch)")
                 if feodo_data.get("reputation_score") is not None:
                     reputation_scores.append(float(feodo_data["reputation_score"]))
@@ -146,6 +152,11 @@ async def enrich_indicator(ioc: IOCItem, force: bool = False) -> IOCItem:
     try:
         urlhaus_data = await cti_registry.urlhaus.query_indicator(ioc.value, ioc.ioc_type.value)
         if urlhaus_data:
+            provider_origin = urlhaus_data.get("data_origin")
+            if provider_origin == "live_api" or provider_origin == DataOrigin.LIVE_API:
+                successful_live_providers.append("URLhaus (abuse.ch)")
+            elif provider_origin == "cached_feed" or provider_origin == DataOrigin.CACHED_FEED:
+                cached_hit_providers.append("URLhaus (abuse.ch)")
             sources.append("URLhaus (abuse.ch)")
             if urlhaus_data.get("reputation_score") is not None:
                 reputation_scores.append(float(urlhaus_data["reputation_score"]))
@@ -159,10 +170,15 @@ async def enrich_indicator(ioc: IOCItem, force: bool = False) -> IOCItem:
     except Exception as e:
         logger.warning(f"URLhaus query failed for indicator: {type(e).__name__}")
 
-    # Upgrade provenance only if at least one live API provider successfully returned data
+    # Upgrade provenance strictly by evidence hierarchy: live_api > cached_feed > curated_fallback > synthetic
     if successful_live_providers:
         ioc.data_origin = DataOrigin.LIVE_API
         ioc.enrichment.data_origin = DataOrigin.LIVE_API
+        ioc.is_simulated = False
+        ioc.enrichment.is_simulated = False
+    elif cached_hit_providers and ioc.data_origin in (DataOrigin.CURATED_FALLBACK, DataOrigin.SYNTHETIC):
+        ioc.data_origin = DataOrigin.CACHED_FEED
+        ioc.enrichment.data_origin = DataOrigin.CACHED_FEED
         ioc.is_simulated = False
         ioc.enrichment.is_simulated = False
 

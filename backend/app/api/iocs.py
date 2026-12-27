@@ -89,7 +89,7 @@ async def list_iocs(
     if get_user_role(current_user) != "viewer":
         total = await iocs_col.count_documents({})
         if total == 0:
-            await cti_scheduler.run_once()
+            await cti_scheduler.run_once(trigger_type="startup_seed")
 
     query: Dict[str, Any] = {}
     if ioc_type:
@@ -189,13 +189,14 @@ async def get_ioc_summary(current_user: UserBase = Depends(get_current_user)):
 
     total = await iocs_col.count_documents({})
     if total == 0 and get_user_role(current_user) != "viewer":
-        await cti_scheduler.run_once()
+        await cti_scheduler.run_once(trigger_type="startup_seed")
         total = await iocs_col.count_documents({})
 
     by_type = {}
     by_severity = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFORMATIONAL": 0}
     by_source = {}
     live_count = 0
+    cached_count = 0
     historical_count = 0
     curated_count = 0
     manual_count = 0
@@ -219,6 +220,8 @@ async def get_ioc_summary(current_user: UserBase = Depends(get_current_user)):
             synthetic_count += 1
         elif origin == "live_api":
             live_count += 1
+        elif origin == "cached_feed":
+            cached_count += 1
         elif origin == "curated_fallback":
             curated_count += 1
         elif src in ["Analyst Manual Submission", "Analyst On-Demand", "Live Persistence Test"]:
@@ -229,7 +232,7 @@ async def get_ioc_summary(current_user: UserBase = Depends(get_current_user)):
         else:
             curated_count += 1
 
-    real_total = live_count + historical_count + curated_count + manual_count
+    real_total = live_count + cached_count + historical_count + curated_count + manual_count
     return {
         "total_iocs": total,
         "by_type": by_type,
@@ -240,6 +243,7 @@ async def get_ioc_summary(current_user: UserBase = Depends(get_current_user)):
         "real_percentage": round((real_total / total * 100.0) if total > 0 else 0.0, 1),
         "origin_breakdown": {
             "live_api": live_count,
+            "cached_feed": cached_count,
             "historical_live_api": historical_count,
             "curated_fallback": curated_count,
             "manual_analyst": manual_count,
@@ -291,7 +295,7 @@ async def on_demand_enrich_ioc(payload: IOCEnrichRequest):
             "source": payload.source,
             "confidence": payload.confidence,
             "is_simulated": payload.is_simulated,
-            "data_origin": payload.data_origin or ("live_api" if payload.source in ["AlienVault OTX", "AbuseIPDB", "VirusTotal"] else "curated_fallback")
+            "data_origin": payload.data_origin or "curated_fallback"
         })
     except ValueError as e:
         raise HTTPException(status_code=400, detail=f"Invalid indicator format: {str(e)}")
@@ -454,3 +458,8 @@ async def on_demand_enrich_ioc(payload: IOCEnrichRequest):
 @router.post("/sync", dependencies=[Depends(require_roles(["admin", "analyst"]))])
 async def sync_feeds():
     return await cti_scheduler.sync_bulk_feeds(limit=50)
+
+
+@router.get("/sync/history")
+async def get_sync_history(limit: int = Query(20, ge=1, le=100)):
+    return await cti_scheduler.get_collection_history(limit=limit)

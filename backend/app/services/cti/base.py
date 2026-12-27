@@ -100,7 +100,7 @@ class BaseCTICollector(ABC):
         self.last_status_code = None
         logger.warning(f"[{self.name}] Network error ({error_name}); marking unreachable.")
 
-    def record_success(self, count: int = 0):
+    def record_success(self, count: Optional[int] = None):
         self.last_status_code = 200
         self.has_auth_error = False
         self.auth_error_message = None
@@ -108,8 +108,8 @@ class BaseCTICollector(ABC):
         self.last_network_error = None
         self.has_successful_response = True
         self.last_successful_fetch = datetime.utcnow().isoformat() + "Z"
-        if count > 0:
-            self.fresh_indicators_retrieved = count
+        if count is not None:
+            self.fresh_indicators_retrieved = max(0, int(count))
 
     def reset_health_state(self):
         """Resets dynamic health tracking when keys are changed or deleted."""
@@ -215,6 +215,10 @@ class BaseCTICollector(ABC):
             "role": getattr(self, "role", "on_demand_lookup"),
             "supports_bulk_feed": getattr(self, "supports_bulk_feed", False),
             "supports_on_demand_lookup": getattr(self, "supports_on_demand_lookup", True),
+            "lookup_mode": "cache_only" if self.name.startswith("Feodo Tracker") else "live_api",
+            "has_auth_error": self.has_auth_error,
+            "has_network_error": self.has_network_error,
+            "last_network_error": self.last_network_error,
             "in_cooldown": in_cd,
             "cooldown_remaining_seconds": self.cooldown_remaining_seconds(),
             "last_status_code": self.last_status_code,

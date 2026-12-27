@@ -878,7 +878,7 @@ async def test_feodotracker_invalid_or_empty_response_handling():
 
     assert indicators_malformed == []
 
-    # 2. An explicitly empty payload triggers fallback to curated baseline records
+    # 2. An explicitly empty HTTP 200 payload returns [] truthfully (never disguises fallback as live)
     mock_resp_empty = MagicMock()
     mock_resp_empty.status_code = 200
     mock_resp_empty.json.return_value = []
@@ -886,8 +886,9 @@ async def test_feodotracker_invalid_or_empty_response_handling():
     with patch("httpx.AsyncClient.get", return_value=mock_resp_empty):
         indicators_empty = await service.fetch_indicators(limit=5)
 
-    assert len(indicators_empty) > 0
-    assert indicators_empty[0]["source"] == "Feodo Tracker (abuse.ch)"
+    assert indicators_empty == []
+    assert service.has_successful_response is True
+    assert service.fresh_indicators_retrieved == 0
 
 
 @pytest.mark.asyncio
@@ -1122,8 +1123,9 @@ async def test_urlhaus_invalid_or_empty_response_handling():
     with patch("httpx.AsyncClient.get", return_value=mock_resp):
         indicators = await service.fetch_indicators(limit=5)
 
-    assert len(indicators) > 0
-    assert indicators[0]["data_origin"] == "curated_fallback"
+    assert indicators == []
+    assert service.has_successful_response is True
+    assert service.fresh_indicators_retrieved == 0
 
 
 @pytest.mark.asyncio

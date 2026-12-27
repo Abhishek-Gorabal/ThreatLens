@@ -453,9 +453,9 @@ class CTIVaultService:
                     vault_data = self._read_vault_unlocked(master_key)
                     keys = vault_data.get("keys", {})
                     return {
-                        "AlienVault_OTX": mask_key(keys.get("otx")),
-                        "AbuseIPDB": mask_key(keys.get("abuseipdb")),
-                        "VirusTotal": mask_key(keys.get("virustotal")),
+                        "AlienVault_OTX": mask_key(keys.get("otx") or settings.OTX_API_KEY),
+                        "AbuseIPDB": mask_key(keys.get("abuseipdb") or settings.ABUSEIPDB_API_KEY),
+                        "VirusTotal": mask_key(keys.get("virustotal") or settings.VIRUSTOTAL_API_KEY),
                         "URLhaus": mask_key(keys.get("urlhaus") or settings.URLHAUS_AUTH_KEY),
                         "is_vault_persistent": True,
                         "vault_version": vault_data.get("vault_version", 1),

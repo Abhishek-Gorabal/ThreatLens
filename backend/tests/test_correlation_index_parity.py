@@ -156,9 +156,21 @@ def diverse_logs() -> List[TelemetryLog]:
         {"value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "ioc_type": "sha256", "source": "VirusTotal", "confidence": 95.0},
     ],
 )
-async def test_indexed_vs_unindexed_parity_all_ioc_types(diverse_logs, raw_ioc):
+async def test_indexed_vs_unindexed_parity_all_ioc_types(diverse_logs, raw_ioc, monkeypatch):
+    import app.services.risk_scorer as risk_mod
+
+    fixed_now = datetime(2026, 12, 27, 12, 0, 0)
+
+    class _FrozenDateTime(datetime):
+        @classmethod
+        def utcnow(cls):
+            return fixed_now
+
+    monkeypatch.setattr(risk_mod, "datetime", _FrozenDateTime)
+
     engine = CorrelationEngine()
     ioc = normalize_raw_indicator(raw_ioc)
+    ioc.created_at = fixed_now
     ioc.mitre_mappings = [
         MitreReference(
             tactic="Command and Control",

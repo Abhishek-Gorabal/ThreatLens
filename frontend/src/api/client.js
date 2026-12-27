@@ -62,6 +62,7 @@ export const api = {
   getIOCSummary: () => request('/iocs/summary'),
   enrichIOC: (data) => request('/iocs/enrich', { method: 'POST', body: JSON.stringify(data) }),
   syncFeeds: () => request('/iocs/sync', { method: 'POST' }),
+  getSyncHistory: (limit = 20) => request(`/iocs/sync/history?limit=${limit}`),
 
   // Correlation
   getCorrelatedEvents: () => request('/correlation/events'),
@@ -109,7 +110,9 @@ export const api = {
 
   // Settings & System Status
   getSystemStatus: () => request('/settings/status'),
+  getSchedulerStatus: () => request('/settings/scheduler'),
   updateApiKeys: (keys) => request('/settings/keys', { method: 'POST', body: JSON.stringify(keys) }),
+  deleteApiKey: (provider) => request(`/settings/keys/${encodeURIComponent(provider)}`, { method: 'DELETE' }),
   resetDemoDb: () => request('/settings/reset-demo', { method: 'POST' }),
 
   // User Management (Admin Only)
@@ -244,4 +247,19 @@ export function createTelemetryEventSource({
       window.removeEventListener('threatlens-session-expired', handleSessionExpired);
     }
   };
+}
+
+export function formatSyncNotice(res) {
+  const outcome = res?.status || 'success';
+  const count = res?.indicators_updated ?? ((res?.inserted_count ?? 0) + (res?.updated_count ?? 0));
+  if (outcome === 'failed') {
+    return { type: 'error', text: `Sync failed (${count} updated)` };
+  }
+  if (outcome === 'partial_success') {
+    return { type: 'warning', text: `Partial sync (${count} updated)` };
+  }
+  if (outcome === 'no_eligible_providers') {
+    return { type: 'warning', text: 'No eligible bulk feeds' };
+  }
+  return { type: 'success', text: `Synced (${count} updated)` };
 }

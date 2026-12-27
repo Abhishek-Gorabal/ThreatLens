@@ -1,5 +1,6 @@
 import httpx
 import logging
+from urllib.parse import quote
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from app.services.cti.base import BaseCTICollector
@@ -87,20 +88,58 @@ class OTXService(BaseCTICollector):
                     self.last_status_code = resp.status_code
                     if resp.status_code == 200:
                         data = resp.json()
+                        if not isinstance(data, dict):
+                            logger.warning("OTX API returned non-dict JSON payload; using curated fallback.")
+                            return CURATED_OTX_PULSES[:limit]
+                        results = data.get("results")
+                        if results is None:
+                            results = []
+                        elif not isinstance(results, list):
+                            logger.warning("OTX API returned non-list 'results' field; using curated fallback.")
+                            return CURATED_OTX_PULSES[:limit]
                         indicators = []
-                        for pulse in data.get("results", []):
+                        for pulse in results:
+                            if not isinstance(pulse, dict):
+                                continue
+                            pulse_name = pulse.get("name")
+                            pulse_title = pulse_name.strip() if isinstance(pulse_name, str) and pulse_name.strip() else "General Threat"
                             pulse_fallback_ts = pulse.get("created") or pulse.get("modified")
-                            for ind in pulse.get("indicators", []):
+                            adv_raw = pulse.get("adversary")
+                            if isinstance(adv_raw, list):
+                                malware_families = [str(a).strip() for a in adv_raw if a and str(a).strip()]
+                            elif isinstance(adv_raw, str) and adv_raw.strip():
+                                malware_families = [adv_raw.strip()]
+                            else:
+                                malware_families = []
+                            if not malware_families:
+                                malware_families = [pulse_title]
+
+                            raw_tags = pulse.get("tags")
+                            pulse_tags = (
+                                [str(t).strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+                                if isinstance(raw_tags, list)
+                                else []
+                            )
+
+                            pulse_indicators = pulse.get("indicators")
+                            if not isinstance(pulse_indicators, list):
+                                continue
+                            for ind in pulse_indicators:
+                                if not isinstance(ind, dict):
+                                    continue
+                                ind_val = ind.get("indicator")
+                                if not isinstance(ind_val, str) or not ind_val.strip():
+                                    continue
                                 ind_ts = ind.get("created") or pulse_fallback_ts
                                 indicators.append({
-                                    "value": ind.get("indicator"),
+                                    "value": ind_val.strip(),
                                     "ioc_type": self._normalize_type(ind.get("type")),
                                     "source": self.name,
-                                    "threat_category": pulse.get("name", "General Threat"),
+                                    "threat_category": pulse_title,
                                     "confidence": 85.0,
                                     "severity": "HIGH",
-                                    "malware_families": pulse.get("adversary", []) or [pulse.get("name", "Unknown")],
-                                    "tags": pulse.get("tags", []),
+                                    "malware_families": list(malware_families),
+                                    "tags": list(pulse_tags),
                                     "country": None,
                                     "reputation_score": 80.0,
                                     "last_reported": ind_ts,
@@ -108,8 +147,7 @@ class OTXService(BaseCTICollector):
                                     "data_origin": "live_api"
                                 })
                         self.record_success(len(indicators))
-                        if indicators:
-                            return indicators[:limit]
+                        return indicators[:limit]
                     elif resp.status_code == 429:
                         retry_after = self.parse_retry_after(resp.headers)
                         self.set_cooldown(retry_after, reason="Rate limit exceeded (HTTP 429)", status_code=429)
@@ -126,30 +164,50 @@ class OTXService(BaseCTICollector):
         return CURATED_OTX_PULSES[:limit]
 
     async def query_indicator(self, value: str, ioc_type: str) -> Optional[Dict[str, Any]]:
+        clean_val = (value or "").strip()
+        ioc_type_norm = (ioc_type or "").lower()
+        if not clean_val:
+            return None
         if self.can_query_live():
             try:
                 headers = {"X-OTX-API-KEY": self.api_key}
                 type_map = {
-                    "ip": "IPv4",
+                    "ip": "IPv6" if ":" in clean_val else "IPv4",
                     "domain": "domain",
                     "url": "url",
                     "sha256": "file",
+                    "sha1": "file",
                     "md5": "file"
                 }
-                otx_type = type_map.get(ioc_type, "IPv4")
+                otx_type = type_map.get(ioc_type_norm)
+                if not otx_type:
+                    return None
+                encoded_value = quote(clean_val, safe="")
                 async with httpx.AsyncClient(timeout=8.0) as client:
-                    resp = await client.get(f"{self.base_url}/indicators/{otx_type}/{value}/general", headers=headers)
+                    resp = await client.get(f"{self.base_url}/indicators/{otx_type}/{encoded_value}/general", headers=headers)
                     self.last_status_code = resp.status_code
                     if resp.status_code == 200:
-                        self.record_success(1)
                         d = resp.json()
-                        pulse_info = d.get("pulse_info", {}) or {}
-                        count = int(pulse_info.get("count", 0) or 0)
-                        pulses = pulse_info.get("pulses", []) or []
+                        if not isinstance(d, dict):
+                            logger.warning("OTX query returned non-dict JSON payload.")
+                            return None
+                        raw_pulse_info = d.get("pulse_info")
+                        pulse_info = raw_pulse_info if isinstance(raw_pulse_info, dict) else {}
+                        raw_count = pulse_info.get("count", 0)
+                        try:
+                            if isinstance(raw_count, bool) or raw_count is None:
+                                count = 0
+                            else:
+                                count = max(0, int(raw_count))
+                        except (TypeError, ValueError):
+                            count = 0
+                        raw_pulses = pulse_info.get("pulses")
+                        pulses = [p for p in raw_pulses if isinstance(p, dict)] if isinstance(raw_pulses, list) else []
                         if count <= 0 and not pulses:
+                            self.record_success()
                             return {
-                                "value": value,
-                                "ioc_type": ioc_type,
+                                "value": clean_val,
+                                "ioc_type": ioc_type_norm,
                                 "source": self.name,
                                 "threat_category": "Unspecified Activity",
                                 "confidence": None,
@@ -163,22 +221,35 @@ class OTXService(BaseCTICollector):
                                 "is_simulated": False,
                                 "data_origin": "live_api"
                             }
-                        threat_category = pulses[0].get("name", "Reported Pulse") if pulses else "General Threat"
-                        malware = [p.get("name") for p in pulses[:3] if p.get("name")]
-                        tags = list(set([t for p in pulses for t in p.get("tags", [])]))
+                        self.record_success(1)
+                        effective_count = count if count > 0 else len(pulses)
+                        first_name = pulses[0].get("name") if pulses else None
+                        threat_category = first_name.strip() if isinstance(first_name, str) and first_name.strip() else "General Threat"
+                        malware = [
+                            p.get("name").strip()
+                            for p in pulses[:3]
+                            if isinstance(p.get("name"), str) and p.get("name").strip()
+                        ]
+                        tags = sorted({
+                            t.strip()
+                            for p in pulses
+                            if isinstance(p.get("tags"), list)
+                            for t in p["tags"]
+                            if isinstance(t, str) and t.strip()
+                        })
                         latest_ts = (pulses[0].get("created") or pulses[0].get("modified")) if pulses else None
                         return {
-                            "value": value,
-                            "ioc_type": ioc_type,
+                            "value": clean_val,
+                            "ioc_type": ioc_type_norm,
                             "source": self.name,
                             "threat_category": threat_category,
-                            "confidence": min(100.0, 50.0 + (count * 5.0)),
-                            "severity": "CRITICAL" if count > 10 else ("HIGH" if count > 3 else "MEDIUM"),
+                            "confidence": min(100.0, 50.0 + (effective_count * 5.0)),
+                            "severity": "CRITICAL" if effective_count > 10 else ("HIGH" if effective_count > 3 else "MEDIUM"),
                             "malware_families": malware or ["OTX Corroborated"],
                             "tags": tags or ["otx", "pulse"],
                             "country": d.get("country_code"),
-                            "reputation_score": min(100.0, float(count * 8.0)),
-                            "pulse_count": count,
+                            "reputation_score": min(100.0, float(effective_count * 8.0)),
+                            "pulse_count": effective_count,
                             "last_reported": latest_ts,
                             "is_simulated": False,
                             "data_origin": "live_api"
@@ -197,13 +268,13 @@ class OTXService(BaseCTICollector):
                 logger.warning(f"OTX query failed ({e.__class__.__name__}); falling back to curated.")
 
         for item in CURATED_OTX_PULSES:
-            if item["value"].lower() == value.lower():
+            if item["value"].lower() == clean_val.lower():
                 return item
         return None
 
     def _normalize_type(self, raw_type: str) -> str:
         raw = (raw_type or "").lower()
-        if "ipv4" in raw or "ip" in raw:
+        if "ipv4" in raw or "ipv6" in raw or "ip" in raw:
             return "ip"
         elif "domain" in raw or "hostname" in raw:
             return "domain"
@@ -211,6 +282,8 @@ class OTXService(BaseCTICollector):
             return "url"
         elif "sha256" in raw:
             return "sha256"
+        elif "sha1" in raw:
+            return "sha1"
         elif "md5" in raw:
             return "md5"
         return "ip"

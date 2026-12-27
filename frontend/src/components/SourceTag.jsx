@@ -28,6 +28,9 @@ export default function SourceTag({ source, isSimulated, dataOrigin }) {
     if (dataOrigin === 'live_api') {
       return { text: 'Live API intelligence', bg: 'bg-emerald-950/80 text-emerald-400 border-emerald-800/80' };
     }
+    if (dataOrigin === 'cached_feed') {
+      return { text: 'Disk cache', bg: 'bg-sky-950/80 text-sky-400 border-sky-800/80' };
+    }
     if (dataOrigin === 'curated_fallback') {
       return { text: 'Curated fallback', bg: 'bg-amber-950/80 text-amber-400 border-amber-800/80' };
     }
@@ -37,7 +40,7 @@ export default function SourceTag({ source, isSimulated, dataOrigin }) {
     if (dataOrigin === 'imported_file') {
       return { text: 'Imported file evidence', bg: 'bg-blue-950/80 text-blue-400 border-blue-800/80' };
     }
-    if (isSimulated || dataOrigin === 'synthetic_sample') {
+    if (isSimulated || dataOrigin === 'synthetic' || dataOrigin === 'synthetic_sample') {
       return { text: 'Synthetic sample', bg: 'bg-violet-950 text-violet-400 border-violet-800' };
     }
     return null;

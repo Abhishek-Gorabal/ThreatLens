@@ -2,12 +2,29 @@ import httpx
 import logging
 import os
 import json
+import re
+from urllib.parse import urlsplit, urlunsplit
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from app.services.cti.base import BaseCTICollector
 from app.database import DATA_DIR
 
 logger = logging.getLogger("threatlens.cti.urlhaus")
+
+_HEX_RE = re.compile(r"^[a-fA-F0-9]+$")
+
+
+def _normalize_url_for_match(raw: str) -> str:
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    try:
+        parts = urlsplit(text)
+        if parts.scheme and parts.netloc:
+            return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path, parts.query, parts.fragment))
+    except Exception:
+        pass
+    return text
 
 URLHAUS_API_BASE = "https://urlhaus-api.abuse.ch/v1"
 URLHAUS_RECENT_URL = f"{URLHAUS_API_BASE}/urls/recent/"
@@ -101,19 +118,22 @@ class URLhausService(BaseCTICollector):
                 if resp.status_code in (401, 403):
                     self.record_auth_error(resp.status_code, "URLhaus Auth-Key unauthorized")
                     return False
-                return resp.status_code == 200
+                self.last_status_code = resp.status_code
+                return False
         except Exception as e:
-            logger.warning(f"URLhaus reachability check failed: {e}")
+            self.record_network_error(type(e).__name__)
+            logger.warning(f"URLhaus reachability check failed ({type(e).__name__}).")
             return False
 
     def _load_cache(self):
         if os.path.exists(CACHE_FILE):
             try:
                 with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                    self._cached_entries = json.load(f)
+                    loaded = json.load(f)
+                    self._cached_entries = loaded if isinstance(loaded, list) else []
                     logger.info(f"Loaded {len(self._cached_entries)} URLhaus entries from disk cache.")
             except Exception as e:
-                logger.warning(f"Failed to read URLhaus cache: {e}")
+                logger.warning(f"Failed to read URLhaus cache ({type(e).__name__}).")
                 self._cached_entries = []
 
     def _save_cache(self, entries: List[Dict[str, Any]]):
@@ -122,12 +142,12 @@ class URLhausService(BaseCTICollector):
                 json.dump(entries, f, indent=2)
             self._cached_entries = entries
         except Exception as e:
-            logger.warning(f"Failed to save URLhaus cache: {e}")
+            logger.warning(f"Failed to save URLhaus cache ({type(e).__name__}).")
 
     async def fetch_indicators(self, limit: int = 50) -> List[Dict[str, Any]]:
         """Fetches live malware distribution URLs from abuse.ch URLhaus API."""
         raw_items = []
-        is_live = False
+        source_origin = "curated_fallback"
 
         if self.can_query_live():
             try:
@@ -145,17 +165,23 @@ class URLhausService(BaseCTICollector):
                         if q_status == "invalid_auth_key":
                             self.record_auth_error(401, "Invalid URLhaus Auth-Key")
                             logger.warning("URLhaus rejected Auth-Key (invalid_auth_key).")
-                        elif isinstance(payload, dict) and "urls" in payload:
+                        elif isinstance(payload, dict) and isinstance(payload.get("urls"), list):
                             raw_items = payload["urls"]
-                            self.record_success(len(raw_items))
-                            is_live = True
-                            self._save_cache(raw_items[:200])
-                            logger.info(f"Successfully fetched {len(raw_items)} live indicators from URLhaus API.")
+                            source_origin = "live_api"
+                            self._save_cache([i for i in raw_items if isinstance(i, dict)][:200])
+                            logger.info(f"Successfully fetched {len(raw_items)} live entries from URLhaus API.")
+                            if not raw_items:
+                                self.record_success(0)
+                                return []
                         elif isinstance(payload, list):
                             raw_items = payload
-                            self.record_success(len(raw_items))
-                            is_live = True
-                            self._save_cache(raw_items[:200])
+                            source_origin = "live_api"
+                            self._save_cache([i for i in raw_items if isinstance(i, dict)][:200])
+                            if not raw_items:
+                                self.record_success(0)
+                                return []
+                        else:
+                            logger.warning("URLhaus returned unexpected HTTP 200 payload shape; using cache/fallback.")
                     elif resp.status_code in (401, 403):
                         self.record_auth_error(resp.status_code, "URLhaus Auth-Key unauthorized")
                         logger.warning(f"URLhaus returned HTTP {resp.status_code} unauthorized.")
@@ -166,33 +192,42 @@ class URLhausService(BaseCTICollector):
                         logger.warning(f"URLhaus returned status {resp.status_code}. Using cache/fallback.")
             except Exception as e:
                 self.record_network_error(str(type(e).__name__))
-                logger.warning(f"Live network fetch failed for URLhaus ({e}). Engaging cache/fallback.")
+                logger.warning(f"Live network fetch failed for URLhaus ({type(e).__name__}). Engaging cache/fallback.")
 
-        if not raw_items:
-            is_live = False
-            raw_items = self._cached_entries if self._cached_entries else FALLBACK_URLHAUS_ENTRIES
+        if source_origin != "live_api":
+            if self._cached_entries:
+                raw_items = self._cached_entries
+                source_origin = "cached_feed"
+            else:
+                raw_items = FALLBACK_URLHAUS_ENTRIES
+                source_origin = "curated_fallback"
 
-        indicators: List[Dict[str, Any]] = []
-        for item in raw_items[:limit]:
+        def _parse_entry(item: Any) -> Optional[Dict[str, Any]]:
             if not isinstance(item, dict):
-                continue
-            url_val = item.get("url")
-            host_val = item.get("host")
+                return None
+            raw_url = item.get("url")
+            raw_host = item.get("host")
+            url_val = raw_url.strip() if isinstance(raw_url, str) and raw_url.strip() else ""
+            host_val = raw_host.strip() if isinstance(raw_host, str) and raw_host.strip() else ""
             if not url_val and not host_val:
-                continue
+                return None
 
             target_val = url_val or host_val
-            ioc_type = "url" if url_val and url_val.startswith("http") else "domain"
-            tags_list = item.get("tags") or []
-            if isinstance(tags_list, str):
-                tags_list = [tags_list]
+            ioc_type = "url" if url_val and url_val.lower().startswith(("http://", "https://")) else "domain"
+            raw_tags = item.get("tags")
+            if isinstance(raw_tags, list):
+                tags_list = [t.strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+            elif isinstance(raw_tags, str) and raw_tags.strip():
+                tags_list = [raw_tags.strip()]
+            else:
+                tags_list = []
             tags = ["malware-distribution", "payload-delivery"] + [t.lower() for t in tags_list]
 
             status = item.get("url_status") or "online"
             threat = item.get("threat") or "Malware Download"
             date_added = item.get("dateadded")
 
-            indicators.append({
+            return {
                 "value": target_val,
                 "ioc_type": ioc_type,
                 "source": "URLhaus (abuse.ch)",
@@ -205,54 +240,95 @@ class URLhausService(BaseCTICollector):
                 "first_seen": date_added,
                 "last_reported": date_added or datetime.now(timezone.utc).isoformat(),
                 "is_simulated": False,
-                "data_origin": "live_api" if is_live else "curated_fallback"
-            })
+                "data_origin": source_origin
+            }
+
+        indicators: List[Dict[str, Any]] = []
+        valid_total = 0
+        for item in raw_items:
+            parsed = _parse_entry(item)
+            if parsed is None:
+                continue
+            valid_total += 1
+            if len(indicators) < limit:
+                indicators.append(parsed)
+
+        if source_origin == "live_api":
+            self.record_success(valid_total)
 
         return indicators
 
     async def query_indicator(self, value: str, ioc_type: str) -> Optional[Dict[str, Any]]:
         """Queries URLhaus API v1 when configured, falling back to local cache."""
-        clean_val = value.strip()
+        clean_val = (value or "").strip()
+        ioc_type_norm = (ioc_type or "").lower()
+        if not clean_val:
+            return None
 
         if self.can_query_live():
             try:
                 headers = {"Auth-Key": self.api_key}
                 async with httpx.AsyncClient(timeout=8.0) as client:
                     resp = None
-                    if ioc_type.lower() == "url":
+                    if ioc_type_norm == "url":
                         resp = await client.post(
                             f"{URLHAUS_API_BASE}/url/",
                             headers=headers,
                             data={"url": clean_val}
                         )
-                    elif ioc_type.lower() in ("ip", "domain", "hostname"):
+                    elif ioc_type_norm in ("ip", "domain", "hostname"):
                         resp = await client.post(
                             f"{URLHAUS_API_BASE}/host/",
                             headers=headers,
                             data={"host": clean_val}
                         )
-                    elif ioc_type.lower() in ("hash", "md5", "sha256"):
-                        field = "sha256_hash" if len(clean_val) == 64 else "md5_hash"
+                    elif ioc_type_norm == "sha1":
+                        # URLhaus /v1/payload/ officially supports md5_hash and sha256_hash only.
+                        logger.debug("Skipping live URLhaus payload lookup: SHA-1 is not supported by /v1/payload/.")
+                        return None
+                    elif ioc_type_norm in ("hash", "md5", "sha256"):
+                        if not _HEX_RE.match(clean_val):
+                            return None
+                        clean_len = len(clean_val)
+                        if ioc_type_norm == "sha256" and clean_len == 64:
+                            field = "sha256_hash"
+                        elif ioc_type_norm == "md5" and clean_len == 32:
+                            field = "md5_hash"
+                        elif ioc_type_norm == "hash" and clean_len == 64:
+                            field = "sha256_hash"
+                        elif ioc_type_norm == "hash" and clean_len == 32:
+                            field = "md5_hash"
+                        else:
+                            return None
                         resp = await client.post(
                             f"{URLHAUS_API_BASE}/payload/",
                             headers=headers,
-                            data={field: clean_val}
+                            data={field: clean_val.lower()}
                         )
 
                     if resp and resp.status_code == 200:
                         data = resp.json()
+                        if not isinstance(data, dict):
+                            logger.warning("URLhaus on-demand query returned non-dict JSON payload.")
+                            return None
                         q_status = data.get("query_status")
                         if q_status == "ok":
                             self.record_success()
-                            tags = data.get("tags") or []
+                            raw_tags = data.get("tags")
+                            if isinstance(raw_tags, list):
+                                tags_list = [t.strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+                            elif isinstance(raw_tags, str) and raw_tags.strip():
+                                tags_list = [raw_tags.strip()]
+                            else:
+                                tags_list = []
                             threat = data.get("threat") or "Malware Distribution"
                             return {
                                 "source": "URLhaus (abuse.ch)",
                                 "threat_category": f"Malware Distribution ({threat})",
                                 "reputation_score": 90.0,
                                 "confidence": 92.0,
-                                "malware_families": tags if isinstance(tags, list) else [str(tags)],
-                                "tags": ["malware-distribution", "payload-delivery"] + [t.lower() for t in tags],
+                                "malware_families": tags_list,
+                                "tags": ["malware-distribution", "payload-delivery"] + [t.lower() for t in tags_list],
                                 "data_origin": "live_api"
                             }
                         elif q_status == "invalid_auth_key":
@@ -263,22 +339,41 @@ class URLhausService(BaseCTICollector):
                         cd = self.parse_retry_after(resp.headers, default_seconds=60.0)
                         self.set_cooldown(cd, "URLhaus rate limit", status_code=429)
             except Exception as e:
-                logger.warning(f"URLhaus on-demand query failed for {value}: {e}")
+                logger.warning(f"URLhaus on-demand query failed ({type(e).__name__}).")
 
         # Fallback to local cache / curated baseline dataset
-        dataset = self._cached_entries or FALLBACK_URLHAUS_ENTRIES
+        if self._cached_entries:
+            dataset = self._cached_entries
+            origin = "cached_feed"
+        else:
+            dataset = FALLBACK_URLHAUS_ENTRIES
+            origin = "curated_fallback"
+        target_url_norm = _normalize_url_for_match(clean_val)
+        target_host_norm = clean_val.lower()
         for item in dataset:
             if not isinstance(item, dict):
                 continue
-            if item.get("url") == clean_val or item.get("host") == clean_val:
-                tags = item.get("tags") or []
+            item_url = item.get("url")
+            item_host = item.get("host")
+            url_match = isinstance(item_url, str) and _normalize_url_for_match(item_url) == target_url_norm
+            host_match = isinstance(item_host, str) and item_host.strip().lower() == target_host_norm
+            if url_match or host_match:
+                raw_tags = item.get("tags")
+                if isinstance(raw_tags, list):
+                    tags_list = [t.strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+                elif isinstance(raw_tags, str) and raw_tags.strip():
+                    tags_list = [raw_tags.strip()]
+                else:
+                    tags_list = []
                 return {
                     "source": "URLhaus (abuse.ch)",
                     "threat_category": "Malware Distribution",
                     "reputation_score": 90.0,
                     "confidence": 92.0,
-                    "malware_families": tags if isinstance(tags, list) else [str(tags)],
+                    "malware_families": tags_list,
                     "tags": ["malware-distribution", "payload-delivery"],
-                    "data_origin": "curated_fallback"
+                    "last_reported": item.get("dateadded"),
+                    "is_simulated": False,
+                    "data_origin": origin
                 }
         return None

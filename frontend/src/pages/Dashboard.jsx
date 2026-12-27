@@ -61,12 +61,43 @@ export default function Dashboard({ setActiveTab }) {
     setSyncFeedback(null);
     try {
       const res = await api.syncFeeds();
+      const status = res?.status || 'success';
       const count = res?.indicators_updated ?? 0;
-      const feeds = res?.feed_providers_queried?.join(', ') || 'Feodo Tracker';
-      setSyncFeedback({
-        type: 'success',
-        message: `Bulk synchronization complete: ${count} indicator(s) synced from ${feeds}. On-demand lookups preserved.`
-      });
+      const inserted = res?.inserted_count;
+      const updated = res?.updated_count;
+      const skipped = res?.skipped_duplicates ?? 0;
+      const failed = res?.failed_count ?? 0;
+      const feeds = res?.feed_providers_queried?.length
+        ? res.feed_providers_queried.join(', ')
+        : 'none queried';
+      const unreachable = res?.unreachable_providers?.length
+        ? ` Unreachable: ${res.unreachable_providers.join(', ')}.`
+        : '';
+      const breakdown = (inserted !== undefined && updated !== undefined)
+        ? ` (${inserted} inserted, ${updated} updated, ${skipped} skipped, ${failed} failed)`
+        : '';
+
+      if (status === 'failed') {
+        setSyncFeedback({
+          type: 'error',
+          message: `Bulk sync failed: ${count} indicator(s) updated; queried: ${feeds}.${unreachable}`
+        });
+      } else if (status === 'partial_success') {
+        setSyncFeedback({
+          type: 'warning',
+          message: `Partial bulk sync: ${count} indicator(s) synced${breakdown} from ${feeds}.${unreachable}`
+        });
+      } else if (status === 'no_eligible_providers') {
+        setSyncFeedback({
+          type: 'warning',
+          message: 'No bulk-eligible CTI providers available for synchronization.'
+        });
+      } else {
+        setSyncFeedback({
+          type: 'success',
+          message: `Bulk synchronization complete: ${count} indicator(s) synced${breakdown} from ${feeds}. On-demand lookups preserved.`
+        });
+      }
       await loadData();
     } catch (err) {
       setSyncFeedback({
@@ -75,7 +106,7 @@ export default function Dashboard({ setActiveTab }) {
       });
     } finally {
       setSyncing(false);
-      setTimeout(() => setSyncFeedback(null), 6000);
+      setTimeout(() => setSyncFeedback(null), 8000);
     }
   };
 
@@ -241,13 +272,15 @@ export default function Dashboard({ setActiveTab }) {
         <div className={`p-4 rounded-xl border text-xs flex items-center justify-between ${
           syncFeedback.type === 'success'
             ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
-            : 'bg-rose-950/60 border-rose-500/40 text-rose-300'
+            : syncFeedback.type === 'warning'
+              ? 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+              : 'bg-rose-950/60 border-rose-500/40 text-rose-300'
         }`}>
           <div className="flex items-center gap-2">
             {syncFeedback.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-rose-400" />
+              <AlertTriangle className={`w-4 h-4 ${syncFeedback.type === 'warning' ? 'text-amber-400' : 'text-rose-400'}`} />
             )}
             <span>{syncFeedback.message}</span>
           </div>
@@ -290,7 +323,7 @@ export default function Dashboard({ setActiveTab }) {
               ? "Live API intelligence"
               : "Curated fallback"
           }
-          subtitle={`${summary?.origin_breakdown?.live_api || 0} Live API intelligence · ${summary?.origin_breakdown?.curated_fallback || 0} Curated fallback`}
+          subtitle={`${summary?.origin_breakdown?.live_api || 0} Live · ${summary?.origin_breakdown?.cached_feed || 0} Cached · ${summary?.origin_breakdown?.curated_fallback || 0} Curated`}
           icon={Database}
           color={summary?.origin_breakdown?.live_api > 0 ? "emerald" : "amber"}
           change={summary?.origin_breakdown?.live_api > 0 ? "Live API Verified" : "Fallback Loaded"}
@@ -374,6 +407,7 @@ export default function Dashboard({ setActiveTab }) {
             const isLiveActive = display === 'Live Active Feed';
             const isRateLimited = display === 'Rate Limited' || label === 'rate_limited';
             const isAccessRestricted = display === 'Access Restricted';
+            const isUnreachable = Boolean(h?.has_network_error) || label === 'unreachable';
             const isAuthRequired = display === 'Auth Required' || label === 'auth_error' || label === 'not_configured';
             const isOnDemand = display === 'On-Demand Lookup';
 
@@ -411,7 +445,12 @@ export default function Dashboard({ setActiveTab }) {
                         ON-DEMAND LOOKUP
                       </span>
                     )}
-                    {!isLiveActive && !isRateLimited && !isAccessRestricted && !isAuthRequired && !isOnDemand && (
+                    {isUnreachable && !isAuthRequired && !isRateLimited && !isAccessRestricted && (
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-rose-950/90 text-rose-400 border border-rose-800/80">
+                        UNREACHABLE
+                      </span>
+                    )}
+                    {!isLiveActive && !isRateLimited && !isAccessRestricted && !isUnreachable && !isAuthRequired && !isOnDemand && (
                       <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
                         {display.toUpperCase()}
                       </span>
@@ -433,8 +472,12 @@ export default function Dashboard({ setActiveTab }) {
                     <>
                       <div className="flex items-center justify-between">
                         <span>Upstream Batch:</span>
-                        <span className="font-bold text-slate-200" title="Recent indicators published upstream by abuse.ch API">
-                          {h?.fresh_indicators_retrieved || 1000} available
+                        <span className={`font-bold ${h?.has_network_error ? 'text-rose-400' : 'text-slate-200'}`} title="Recent valid indicators reported by the last successful upstream fetch">
+                          {h?.has_network_error
+                            ? 'Unreachable'
+                            : h?.last_successful_fetch
+                              ? `${h.fresh_indicators_retrieved ?? 0} fetched`
+                              : 'Not fetched'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
@@ -456,9 +499,17 @@ export default function Dashboard({ setActiveTab }) {
                     <>
                       <div className="flex items-center justify-between">
                         <span>Upstream Feed:</span>
-                        <span className="font-bold text-slate-200">
-                          {h?.fresh_indicators_retrieved ? `${h.fresh_indicators_retrieved} available` : 'Active feed'}
+                        <span className={`font-bold ${h?.has_network_error ? 'text-rose-400' : 'text-slate-200'}`}>
+                          {h?.has_network_error
+                            ? 'Unreachable'
+                            : h?.last_successful_fetch
+                              ? `${h.fresh_indicators_retrieved ?? 0} fetched`
+                              : 'Not fetched'}
                         </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>Lookup Mode:</span>
+                        <span className="text-amber-400 font-mono">Cache / Fallback</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span>Persisted in DB:</span>
@@ -483,8 +534,13 @@ export default function Dashboard({ setActiveTab }) {
                   )}
                   <div className="flex items-center justify-between">
                     <span>Last Fetch:</span>
-                    <span className="text-cyan-400 truncate max-w-[90px]" title={h?.last_successful_fetch || 'Baseline loaded'}>
-                      {h?.last_successful_fetch ? 'Live Synced' : 'Baseline'}
+                    <span
+                      className={`truncate max-w-[90px] ${
+                        h?.has_network_error ? 'text-rose-400' : h?.last_successful_fetch ? 'text-emerald-400' : 'text-slate-400'
+                      }`}
+                      title={h?.last_successful_fetch || (h?.has_network_error ? `Error: ${h.last_network_error || 'Unreachable'}` : 'No live fetch yet')}
+                    >
+                      {h?.has_network_error ? 'Unreachable' : h?.last_successful_fetch ? 'Live Synced' : 'No live fetch'}
                     </span>
                   </div>
                 </div>

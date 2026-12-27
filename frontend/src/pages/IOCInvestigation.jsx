@@ -284,18 +284,21 @@ export default function IOCInvestigation() {
                   <span className="text-slate-500 block text-[10px] uppercase">Data Provenance</span>
                   <span className={`text-sm font-bold ${
                     selectedIOC.data_origin === 'live_api' ? 'text-emerald-400' :
+                    selectedIOC.data_origin === 'cached_feed' ? 'text-sky-400' :
                     selectedIOC.data_origin === 'curated_fallback' ? 'text-amber-400' :
                     selectedIOC.data_origin === 'live_capture' ? 'text-cyan-400' :
                     selectedIOC.data_origin === 'imported_file' ? 'text-blue-400' :
-                    'text-purple-400'
+                    selectedIOC.is_simulated || selectedIOC.data_origin === 'synthetic' || selectedIOC.data_origin === 'synthetic_sample' ? 'text-purple-400' :
+                    'text-slate-400'
                   }`}>
                     {
                       selectedIOC.data_origin === 'live_api' ? 'Live API intelligence' :
+                      selectedIOC.data_origin === 'cached_feed' ? 'Disk cache' :
                       selectedIOC.data_origin === 'curated_fallback' ? 'Curated fallback' :
                       selectedIOC.data_origin === 'live_capture' ? 'Live host connection metadata' :
                       selectedIOC.data_origin === 'imported_file' ? 'Imported file evidence' :
-                      selectedIOC.is_simulated || selectedIOC.data_origin === 'synthetic_sample' ? 'Synthetic sample' :
-                      'Live API intelligence'
+                      selectedIOC.is_simulated || selectedIOC.data_origin === 'synthetic' || selectedIOC.data_origin === 'synthetic_sample' ? 'Synthetic sample' :
+                      'Provenance unknown'
                     }
                   </span>
                 </div>

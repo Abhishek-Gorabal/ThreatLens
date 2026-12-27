@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Activity, RefreshCw, Database, Terminal, User, LogOut, KeyRound, Menu } from 'lucide-react';
-import { api } from '../api/client';
+import { api, formatSyncNotice } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ChangePasswordModal from './ChangePasswordModal';
 
 export default function Navbar({ onToggleSidebar, sidebarOpen = false }) {
   const { user, logout } = useAuth();
   const [syncing, setSyncing] = useState(false);
+  const [syncNotice, setSyncNotice] = useState(null);
   const [status, setStatus] = useState(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
@@ -16,15 +17,19 @@ export default function Navbar({ onToggleSidebar, sidebarOpen = false }) {
 
   const handleSync = async () => {
     setSyncing(true);
+    setSyncNotice(null);
     try {
-      await api.syncFeeds();
+      const res = await api.syncFeeds();
       const updated = await api.getSystemStatus();
       setStatus(updated);
+      setSyncNotice(formatSyncNotice(res));
       window.dispatchEvent(new Event('threatlens-refreshed'));
     } catch (err) {
       console.error(err);
+      setSyncNotice({ type: 'error', text: err?.message ? `Sync error: ${err.message}` : 'Sync failed' });
     } finally {
       setSyncing(false);
+      setTimeout(() => setSyncNotice(null), 6000);
     }
   };
 
@@ -69,12 +74,29 @@ export default function Navbar({ onToggleSidebar, sidebarOpen = false }) {
             </span>
           </div>
 
+          {/* CTI Sync Feedback Pill */}
+          {syncNotice && (
+            <span
+              role={syncNotice.type === 'error' ? 'alert' : 'status'}
+              className={`hidden xl:inline-block px-2.5 py-1 rounded-lg text-[10px] font-mono border max-w-[200px] truncate ${
+                syncNotice.type === 'success'
+                  ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/60'
+                  : syncNotice.type === 'warning'
+                    ? 'bg-amber-950/70 text-amber-300 border-amber-700/60'
+                    : 'bg-rose-950/70 text-rose-300 border-rose-700/60'
+              }`}
+              title={syncNotice.text}
+            >
+              {syncNotice.text}
+            </span>
+          )}
+
           {/* CTI Sync Button */}
           <button
             onClick={handleSync}
             disabled={syncing}
             className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-all hover:border-cyan-500/50 shrink-0"
-            title="Poll CTI Feeds (OTX, AbuseIPDB, VirusTotal)"
+            title="Sync bulk CTI feeds (Feodo Tracker; URLhaus if configured)"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${syncing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">{syncing ? 'Syncing...' : 'Sync CTI Feeds'}</span>

@@ -32,6 +32,7 @@ class CTISource(str, Enum):
 
 class DataOrigin(str, Enum):
     LIVE_API = "live_api"
+    CACHED_FEED = "cached_feed"
     CURATED_FALLBACK = "curated_fallback"
     SYNTHETIC = "synthetic"
 

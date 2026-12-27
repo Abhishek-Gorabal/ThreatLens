@@ -816,8 +816,11 @@ async def test_bulk_sync_feodo_reachability_failure_isolation():
         mock_otx.fetch_indicators.assert_not_called()
         mock_abuse.fetch_indicators.assert_not_called()
 
-        assert res["status"] == "success"
+        assert res["status"] == "failed"
         assert res["indicators_updated"] == 0
+        assert "Feodo Tracker (abuse.ch)" in res["unreachable_providers"]
+        assert "Feodo Tracker (abuse.ch)" in res["failed_providers"]
+        assert "Feodo Tracker (abuse.ch)" not in res["feed_providers_queried"]
 
 
 def test_provider_roles_and_capabilities_registry():

@@ -47,21 +47,30 @@ async def get_system_status(current_user: UserBase = Depends(get_current_user)):
 async def get_scheduler_status():
     configured_providers = cti_registry.get_configured_providers()
     provider_health = cti_registry.get_provider_health()
-    active_cols = ["AlienVault OTX", "AbuseIPDB", "VirusTotal"]
+    bulk_cols = ["Feodo Tracker (abuse.ch)"]
     if configured_providers.get("urlhaus", False):
-        active_cols.append("URLhaus")
+        bulk_cols.append("URLhaus (abuse.ch)")
+    active_cols = list(bulk_cols) + ["AlienVault OTX", "AbuseIPDB", "VirusTotal"]
+    try:
+        history = await cti_scheduler.get_collection_history(limit=1)
+    except Exception:
+        history = []
     return {
         "is_running": cti_scheduler.is_running,
         "is_collecting": getattr(cti_scheduler, "is_collecting", False),
+        "offline_demo_mode": settings.OFFLINE_DEMO_MODE,
         "interval_seconds": 3600,
         "active_collectors": active_cols,
+        "bulk_providers": bulk_cols,
+        "on_demand_providers": ["AlienVault OTX", "AbuseIPDB", "VirusTotal"],
         "has_live_keys": {
             "otx": configured_providers.get("otx", False),
             "abuseipdb": configured_providers.get("abuseipdb", False),
             "virustotal": configured_providers.get("virustotal", False),
             "urlhaus": configured_providers.get("urlhaus", False)
         },
-        "providers": provider_health
+        "providers": provider_health,
+        "last_collection_run": history[0] if history else None,
     }
 
 @router.post("/keys", dependencies=[Depends(require_roles(["admin"]))])
@@ -102,7 +111,7 @@ async def reset_demo_database(current_user: UserBase = Depends(get_current_user)
             col = get_collection(col_name)
             await col.delete_many({})
 
-        await cti_scheduler.run_once(bypass_lock=True)
+        await cti_scheduler.run_once(bypass_lock=True, trigger_type="reset_demo")
         from app.services.telemetry_generator import generate_telemetry_batch
         from app.services.correlation_engine import correlation_engine
 

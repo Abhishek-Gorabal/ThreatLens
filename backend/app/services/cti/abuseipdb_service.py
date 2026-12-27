@@ -1,9 +1,23 @@
 import httpx
+import ipaddress
 import logging
+import math
 from typing import List, Dict, Any, Optional
 from app.services.cti.base import BaseCTICollector
 
 logger = logging.getLogger("threatlens.cti.abuseipdb")
+
+
+def _safe_confidence_score(raw: Any, default: Optional[float] = None) -> Optional[float]:
+    if raw is None or isinstance(raw, bool):
+        return default
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(val):
+        return default
+    return max(0.0, min(100.0, val))
 
 CURATED_ABUSE_IPS = [
     {
@@ -74,27 +88,47 @@ class AbuseIPDBService(BaseCTICollector):
                     resp = await client.get(f"{self.base_url}/blacklist", headers=headers, params=params)
                     self.last_status_code = resp.status_code
                     if resp.status_code == 200:
-                        data = resp.json().get("data", [])
-                        self.record_success(len(data))
+                        payload = resp.json()
+                        if not isinstance(payload, dict):
+                            logger.warning("AbuseIPDB API fetch returned non-dict JSON payload; using curated feed.")
+                            return CURATED_ABUSE_IPS[:limit]
+                        data = payload.get("data")
+                        if data is None:
+                            data = []
+                        elif not isinstance(data, list):
+                            logger.warning("AbuseIPDB API fetch returned non-list 'data' field; using curated feed.")
+                            return CURATED_ABUSE_IPS[:limit]
                         results = []
                         for item in data:
+                            if not isinstance(item, dict):
+                                continue
+                            ip_raw = item.get("ipAddress")
+                            if not isinstance(ip_raw, str) or not ip_raw.strip():
+                                continue
+                            try:
+                                ip_val = str(ipaddress.ip_address(ip_raw.strip()))
+                            except ValueError:
+                                continue
+                            conf_val = _safe_confidence_score(item.get("abuseConfidenceScore"), default=80.0)
+                            if conf_val is None:
+                                conf_val = 80.0
                             results.append({
-                                "value": item.get("ipAddress"),
+                                "value": ip_val,
                                 "ioc_type": "ip",
                                 "source": self.name,
                                 "threat_category": "Malicious Network Activity",
-                                "confidence": float(item.get("abuseConfidenceScore", 80)),
-                                "severity": "HIGH" if item.get("abuseConfidenceScore", 0) > 75 else "MEDIUM",
-                                "malware_families": ["Reported Abuser"],
+                                "confidence": conf_val,
+                                "severity": "HIGH" if conf_val > 75 else ("MEDIUM" if conf_val > 25 else "LOW"),
+                                "malware_families": [],
                                 "tags": ["blacklisted", "abuse"],
                                 "country": item.get("countryCode"),
-                                "reputation_score": float(item.get("abuseConfidenceScore", 80)),
+                                "reputation_score": conf_val,
                                 "last_reported": item.get("lastReportedAt"),
                                 "is_simulated": False,
                                 "data_origin": "live_api"
                             })
-                        if results:
-                            return results[:limit]
+                        self.record_success(len(results))
+                        return results[:limit]
                     elif resp.status_code == 429:
                         retry_after = self.parse_retry_after(resp.headers)
                         self.set_cooldown(retry_after, reason="Rate limit exceeded (HTTP 429)", status_code=429)
@@ -111,29 +145,62 @@ class AbuseIPDBService(BaseCTICollector):
         return CURATED_ABUSE_IPS[:limit]
 
     async def query_indicator(self, value: str, ioc_type: str) -> Optional[Dict[str, Any]]:
-        if ioc_type != "ip":
+        if (ioc_type or "").lower() != "ip":
+            return None
+        clean_val = (value or "").strip()
+        if not clean_val:
             return None
         if self.can_query_live():
             try:
                 headers = {"Key": self.api_key, "Accept": "application/json"}
-                params = {"ipAddress": value, "maxAgeInDays": 90}
+                params = {"ipAddress": clean_val, "maxAgeInDays": 90}
                 async with httpx.AsyncClient(timeout=8.0) as client:
                     resp = await client.get(f"{self.base_url}/check", headers=headers, params=params)
                     self.last_status_code = resp.status_code
                     if resp.status_code == 200:
-                        self.record_success(1)
-                        d = resp.json().get("data", {})
-                        score = float(d.get("abuseConfidenceScore", 0))
+                        payload = resp.json()
+                        if not isinstance(payload, dict):
+                            logger.warning("AbuseIPDB check returned non-dict JSON payload.")
+                            return None
+                        raw_d = payload.get("data")
+                        if raw_d is not None and not isinstance(raw_d, dict):
+                            logger.warning("AbuseIPDB check returned non-dict 'data' field.")
+                            return None
+                        d = raw_d or {}
+                        score = _safe_confidence_score(d.get("abuseConfidenceScore"), default=0.0)
+                        if score is None:
+                            score = 0.0
+                        if score > 0:
+                            self.record_success(1)
+                        else:
+                            self.record_success()
+                        if score > 85:
+                            sev = "CRITICAL"
+                        elif score > 60:
+                            sev = "HIGH"
+                        elif score > 25:
+                            sev = "MEDIUM"
+                        elif score > 0:
+                            sev = "LOW"
+                        else:
+                            sev = "INFORMATIONAL"
+
+                        tags = ["abuseipdb", f"score-{score}"]
+                        usage_type = d.get("usageType")
+                        if isinstance(usage_type, str) and usage_type.strip():
+                            tags.append(f"usage:{usage_type.strip()}")
+
                         return {
-                            "value": value,
+                            "value": clean_val,
                             "ioc_type": "ip",
                             "source": self.name,
-                            "threat_category": "Reported Hostile Host" if score > 50 else "Benign IP",
+                            "threat_category": "Reported Hostile Host" if score > 50 else ("Low Confidence Report" if score > 0 else "Benign IP"),
                             "confidence": score,
-                            "severity": "CRITICAL" if score > 85 else ("HIGH" if score > 60 else "MEDIUM"),
-                            "malware_families": [d.get("usageType", "ISP Host")],
-                            "tags": ["abuseipdb", f"score-{score}"],
+                            "severity": sev,
+                            "malware_families": [],
+                            "tags": tags,
                             "country": d.get("countryCode"),
+                            "isp": d.get("isp"),
                             "reputation_score": score,
                             "last_reported": d.get("lastReportedAt"),
                             "is_simulated": False,
@@ -152,7 +219,15 @@ class AbuseIPDBService(BaseCTICollector):
                 self.record_network_error(e.__class__.__name__)
                 logger.warning(f"AbuseIPDB query check failed ({e.__class__.__name__})")
 
+        try:
+            target_ip = str(ipaddress.ip_address(value.strip()))
+        except ValueError:
+            target_ip = value.strip().lower()
         for item in CURATED_ABUSE_IPS:
-            if item["value"] == value:
+            try:
+                item_ip = str(ipaddress.ip_address(item["value"].strip()))
+            except ValueError:
+                item_ip = item["value"].strip().lower()
+            if item_ip == target_ip:
                 return item
         return None

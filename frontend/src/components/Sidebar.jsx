@@ -15,7 +15,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../api/client';
+import { api, formatSyncNotice } from '../api/client';
 
 const navItems = [
   { id: 'dashboard', label: 'SOC Overview', icon: LayoutDashboard, badge: null },
@@ -33,6 +33,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen = false, onClo
   const isAdmin = user?.role === 'admin';
   const [sysStatus, setSysStatus] = useState(null);
   const [mobileSyncing, setMobileSyncing] = useState(false);
+  const [mobileSyncNotice, setMobileSyncNotice] = useState(null);
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -151,19 +152,21 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen = false, onClo
         )}
 
         {/* Mobile Quick Actions (Secondary controls moved from compact mobile header) */}
-        <div className="sm:hidden">
+        <div className="sm:hidden space-y-2">
           <button
             type="button"
             disabled={mobileSyncing}
             onClick={async () => {
               setMobileSyncing(true);
+              setMobileSyncNotice(null);
               try {
-                await api.syncFeeds();
+                const res = await api.syncFeeds();
                 const updated = await api.getSystemStatus();
                 setSysStatus(updated);
                 window.dispatchEvent(new Event('threatlens-refreshed'));
+                setMobileSyncNotice(formatSyncNotice(res));
               } catch (err) {
-                console.error(err);
+                setMobileSyncNotice({ type: 'error', text: err?.message ? `Sync error: ${err.message}` : 'Sync failed' });
               } finally {
                 setMobileSyncing(false);
               }
@@ -173,6 +176,19 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen = false, onClo
             <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${mobileSyncing ? 'animate-spin' : ''}`} />
             <span>{mobileSyncing ? 'Syncing...' : 'Sync CTI Feeds'}</span>
           </button>
+          {mobileSyncNotice && (
+            <p
+              className={`text-[11px] font-mono px-2 py-1 rounded border ${
+                mobileSyncNotice.type === 'error'
+                  ? 'text-red-300 bg-red-950/50 border-red-900/60'
+                  : mobileSyncNotice.type === 'warning'
+                    ? 'text-amber-300 bg-amber-950/50 border-amber-900/60'
+                    : 'text-emerald-300 bg-emerald-950/50 border-emerald-900/60'
+              }`}
+            >
+              {mobileSyncNotice.text}
+            </p>
+          )}
         </div>
 
         {/* Platform Status Card */}
